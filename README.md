@@ -1,0 +1,27 @@
+# fast-rua-memory
+
+Quantified action memory plugin and controlled evaluation suite for **Fast-RUA** (`roboterax/Fast-RUA`, arXiv:2612.06021), designed to cover local simulation (`M0.5`), multi-episode LIBERO (`M1`), and real-world **Franka FR3 + Robotiq 2F-85** deployment (`M2`) with zero model weight retraining and sub-second KV-cache preservation.
+
+## Repository Structure
+
+This repository is currently locked at the **architecture & execution plan** stage. Only the core motivation, finalized architectural decisions, and staged build plan are kept at `HEAD` (earlier exploratory drafts and the initial leaky M0 prototype remain preserved in git history up to commit `0797040`).
+
+| Document | Role | What It Covers |
+| :--- | :--- | :--- |
+| [MOTIVATION.md](./MOTIVATION.md) | 动机与文献定位 | `Fast-RUA` 单回合记忆盲区、与 Codex Skydive 架构对照、文献差距与收敛脉络 |
+| [DECISIONS.md](./DECISIONS.md) | 架构决策记录 (ADR) | 全部 17 项已锁定决策（Q1–Q17）：选定方案、否决备选、理由与回看触发条件 |
+| [PLAN.md](./PLAN.md) | 完整设计与实施计划 | 零侵入 `Robot._call` 包装协议、单文件 `WAL` SQLite Schema、软失效状态机、安全护栏、5 组对照与 M0.5 → M1 → 真机路线图 |
+
+## Core Architecture At a Glance
+
+- **Zero-Invasion Integration**: Intercepts `Fast-RUA`'s unified `Robot._call()` proxy boundary without modifying upstream `roboterax/Fast-RUA` source files.
+- **Quantified Object-Relative Memory**: Stores hardware-receipt-gated 3D grasp residuals `(dx, dy, dz, dyaw)` and grasp flags (`pitch, roll, grip_width, gentle, contact`) relative to `robot.measure()`, scoped by `(robot_profile, calib_hash)`.
+- **Hybrid Two-Stage Read Path**: Injects a strictly bounded `<= 150 token` summary at episode start (`H_0`) to preserve chronological KV-cache prefix reuse, paired with host event-driven fallback on `Blocked` / `Dropped` / `OPERATOR_ABORT` (`<= 120 tokens` + `<= 1` lazy keyframe, max `2`/episode) and read-only sandbox helpers (`memory.prior()`, `memory.inspect_frame()`).
+- **Single-File `WAL` SQLite + Lazy Keyframes**: Persists telemetry, versioned soft-invalidated priors (`active` / `superseded` + `avoid_offsets`), and wrist-priority 480p JPEG blobs (`<= 200 MB` ring buffer protecting `active` references) via a background single-writer queue (`< 2 ms` main-loop enqueue).
+- **Real-Robot Safety First**: Physical residual clamping (`<= 5 cm`), `table_guard` clearance, `dry_run=True` preflight before first reuse, immediate `OPERATOR_ABORT` invalidation on `'q'` / `Ctrl+C`, and automatic calibration-epoch isolation on `fr3.local.json` hash changes.
+
+## Roadmap
+
+1. **M0.5 (Local CPU Simulation)**: Replace the legacy leaky simulator with an honest local exploration physics benchmark (`5` backends + `2` `ActionSQL` ablations × `4` regimes × `3` ID-switch noise levels `0%/10%/20%`), using CPU ONNX `all-MiniLM-L6-v2` / `bge-small-en-v1.5` for formal `Dense-RAG` and `Hybrid` runs.
+2. **M1 (`Fast-RUA` + Multi-Episode Perturbed LIBERO)**: Mount the `_call` wrapper onto `roboterax/Fast-RUA` on a multi-episode non-resetting / perturbed LIBERO benchmark; verify zero-shot trigger rate, KV-cache hits, and `< 1 s` per-turn latency.
+3. **M2 (Real Franka FR3 + Robotiq 2F-85)**: Validate calibration epoch switching, safety clamps + `dry_run`, live `OPERATOR_ABORT` soft-invalidation, wrist-camera lazy frame inspection, and repeat/perturbed tabletop manipulation.
