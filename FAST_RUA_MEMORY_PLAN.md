@@ -1,143 +1,138 @@
-# Fast-RUA Quantified Action Memory: Integration Blueprint & 3-Arm Experiment Plan (No-Memory vs. SQLite vs. RAG)
+# Fast-RUA Quantified Action Memory Plan (6-Backend Controlled Study)
 
-`[ARIS effort: balanced | assurance: draft | Stage: /experiment-plan + Fast-RUA Architecture Audit]`
+> **Project**: `rua-memory-agent` (`naivezip/auto-research`, branch `aris/rua-agent-memory` -> `main`)
+> **Updated**: 2026-12-23
+> **Locked Baseline**: `roboterax/Fast-RUA` (zero weight retraining; external context-space memory plugin)
+> **Venue Strategy**: Two-stage execution — ship a clean Workshop / RA-L / ICRA / arXiv empirical benchmark first; if strong failure boundaries and a data-driven hybrid gain emerge, expand to a CoRL / RSS / NeurIPS D&B submission.
 
-## 1. Anchor Baseline: `roboterax/Fast-RUA` (`arXiv:2612.06021`)
+## 1. Research Question
 
-Inspected directly from `roboterax/Fast-RUA/harness/src/rua_harness/`:
-- **Execution Model**: CodeAct-style persistent Python session (`kernel/sandbox.py`, `kernel/worker.py`) per episode; VLM (`Qwen3.8-27B` RL or `Qwen3.5-9B/4B` SFT) runs in **non-thinking mode** (100–300 tokens/turn, `<1s` decision latency) and appends each turn chronologically in `runtime/conversation.py` to preserve **KV cache reuse**.
-- **Tool Interface (`robot/proxy.py` → `robot/host.py` → `robot/results.py`)**:
-  - Perception: `look`, `robot.find` (SAM3 mask), `robot.measure` (3D center + dimensions via depth or RGB geometry).
-  - Control: `goto`, reachability check, gripper close/open with hold confirmation.
-- **Episode & Logging Layer**: `runtime/episode.py`, `runtime/session.py`, `runtime/records.py`, `runtime/timing.py`.
-- **Key Constraint for Memory Injection**:
-  1. **Zero-Token Automatic Capture**: Do *not* ask the non-thinking SFT/RL model to manually write memory logs (hurts latency and deviates from SFT distribution). Capture quantifiable action telemetry automatically inside `robot/host.py` and `runtime/episode.py`.
-  2. **KV-Cache Preservation**: Inject cross-episode priors at Turn 0 (`H_0`) in `runtime/conversation.py` so turns $k=1 \dots K$ keep 100% prefix KV-cache reuse; expose optional read-only Python helpers (`mem.*`) inside `kernel/sandbox.py` only when mid-episode lookup is needed.
+When a code-driven manipulation Robot-Use Agent (`Fast-RUA`) persists **quantified robot action telemetry** (end-effector poses, object-relative offsets, gripper hold states, and execution receipts) across episodes:
 
----
+1. How do orthogonal external memory paradigms (**No-Memory**, **Dense-RAG**, **LEXP-style**, **IOM-style**, **ActionSQL**, and **Hybrid**) compare on task success rate, retry count, and decision latency?
 
-## 2. Step-by-Step Integration Plan into `Fast-RUA`
+2. Under which exact task regimes (repeated object calibration, novel object generalization, long-horizon state overwrites) does each paradigm win or fail?
 
-### Step 1: Define the Quantifiable Action Telemetry Record (`rua_harness/memory/schema.py`)
-Instead of storing vague natural-language summaries (which `Self-Shot` Table 6 showed recover only ~1/4 of action-grounded gains), capture **exact numeric kinematic & geometric fields** on every primitive call:
+3. Can the observed failure boundaries yield a minimal, data-driven **Hybrid (SQLite + RAG)** policy that dominates single-backend alternatives?
 
-```python
+## 2. Unified `MemoryBackend` Interface & `Fast-RUA` Hook Points
+
+All 6 memory variants plug into `roboterax/Fast-RUA` through a single interface without touching model weights or low-level controllers:
+
+* **Target `Fast-RUA` Files**:
+
+  * `harness/src/rua_harness/robot/results.py` — capture structured execution receipts (success/error code, final EE pose, gripper width/hold flag, elapsed time).
+
+  * `harness/src/rua_harness/runtime/records.py` — serialize step-level quantified action telemetry alongside task/object metadata.
+
+  * `harness/src/rua_harness/runtime/episode.py` & `conversation.py` — call `retrieve()` at episode start (or post-failure retry) and `record()` after each tool/action execution, preserving `Fast-RUA`'s chronological turn append for KV-cache efficiency.
+
+```
+from dataclasses import dataclass
+from typing import Any, Protocol
+
 @dataclass
-class QuantifiedActionRecord:
+class ActionReceipt:
     episode_id: str
-    turn_idx: int
     step_idx: int
     task_name: str
-    task_instruction: str
-    action_type: str              # 'find' | 'measure' | 'goto' | 'grasp' | 'release' | 'lift'
-    obj_label: str                # canonical or queried label, e.g. 'ceramic_bowl'
-    # Object geometry (from robot.measure)
-    obj_x: float | None
-    obj_y: float | None
-    obj_z: float | None
-    obj_w: float | None           # bbox extent x
-    obj_d: float | None           # bbox extent y
-    obj_h: float | None           # bbox extent z
-    # Commanded & executed kinematics (base frame)
-    pre_eef_xyz: tuple[float, float, float]
-    cmd_eef_xyz: tuple[float, float, float]
-    post_eef_xyz: tuple[float, float, float]
-    # Object-relative quantified offsets (transferable across layouts!)
-    rel_dx: float | None          # cmd_x - obj_x
-    rel_dy: float | None          # cmd_y - obj_y
-    rel_dz: float | None          # cmd_z - obj_z
-    pos_err_m: float              # ||post_eef_xyz - cmd_eef_xyz||_2
-    # Gripper & contact outcomes
-    pre_gripper_w: float
-    post_gripper_w: float
-    holding: int                  # 0 or 1 (from gripper hold feedback)
-    reachable: int                # 0 or 1
-    status: str                   # 'ok' | 'empty_grasp' | 'slip' | 'unreachable' | 'collision' | 'error'
-    exec_ms: float
-    episode_success: int | None   # backfilled at episode end (or self-judged in label-free mode)
-```
+    object_id: str
+    action_name: str
+    ee_pose_before: tuple[float, ...]   # (x, y, z, rx, ry, rz)
+    ee_pose_after: tuple[float, ...]
+    obj_rel_offset: tuple[float, float, float] | None
+    gripper_closed: bool
+    gripper_holding: bool
+    success: bool
+    error_code: str | None
+    latency_ms: float
+    timestamp_utc: str
+    note: str = ""
 
-### Step 2: Hook Automatic Action Capture in `robot/host.py` & `runtime/episode.py`
-- **Action Hook (`robot/host.py`)**: Wrap `find`, `measure`, `goto`, and gripper calls with a lightweight decorator/interceptor that caches the latest `measure` anchor `(obj_label, obj_xyz, obj_dims)` and emits a `QuantifiedActionRecord` after each `robot/results.py` return (`<0.2 ms` overhead).
-- **Episode Boundary Hook (`runtime/episode.py`)**: At episode termination, flush/commit the episode's records to the active `MemoryBackend` (`None` | `SQLiteBackend` | `RAGBackend`), recording `episode_success` (in train/streaming-feedback mode) or leaving `episode_success = NULL` and relying strictly on `holding`/`status` proprioceptive receipts (in zero-reward deployment mode).
-
-### Step 3: Implement a Unified Pluggable `MemoryBackend` Interface (`rua_harness/memory/backends.py`)
-All three experimental arms share the exact same interface and strict prompt token budget (`B_mem <= 300 tokens`):
-```python
 class MemoryBackend(Protocol):
-    def write_episode(self, records: list[QuantifiedActionRecord]) -> None: ...
-    def retrieve_turn0_prior(self, task_instruction: str, init_objects: list[dict], max_tokens: int = 300) -> str: ...
-    def query_mid_episode(self, query_spec: dict) -> dict: ...
+    name: str
+    def retrieve(self, task_name: str, object_ids: list[str], query_text: str, k: int = 5) -> str:
+        """Return a concise, token-budgeted context block for Fast-RUA."""
+        ...
+    def record(self, receipt: ActionReceipt) -> None:
+        """Persist a verified execution receipt after action completion."""
+        ...
+    def reset_episode(self, episode_id: str) -> None:
+        """Hook called on episode boundary (keeps cross-episode store intact)."""
+        ...
+
 ```
 
-- **Arm 1 — `NoMemoryBackend` (Vanilla `Fast-RUA`)**: Returns `""` at Turn 0; no cross-episode persistence.
-- **Arm 2 — `SQLiteMemoryBackend` (`ActionSQL`)**:
-  - Single embedded `sqlite3` DB (WAL mode) with 3 tables: `action_events` (all numeric columns above), `object_states` (latest `[t_start, t_end)` relation/position for sequential tasks), and `action_fts` (`FTS5` virtual table on `task_instruction`, `obj_label`).
-  - **Key SQL Advantage**: Deterministic filtering (`WHERE status='ok' AND holding=1 AND reachable=1`), numeric dimensional tolerance (`WHERE abs(obj_w - ?) < 0.04`), and exact statistical aggregation:
-    ```sql
-    SELECT obj_label,
-           ROUND(AVG(rel_dx), 3) AS avg_dx,
-           ROUND(AVG(rel_dy), 3) AS avg_dy,
-           ROUND(AVG(rel_dz), 3) AS avg_dz,
-           ROUND(AVG(post_gripper_w), 3) AS avg_grip_w,
-           COUNT(*) AS n_ok,
-           SUM(CASE WHEN status != 'ok' THEN 1 ELSE 0 END) AS n_fail
-    FROM action_events
-    WHERE action_type = 'grasp' AND status = 'ok' AND holding = 1
-      AND abs(obj_w - :w) <= 0.04 AND abs(obj_h - :h) <= 0.04
-    GROUP BY obj_label
-    ORDER BY n_ok DESC LIMIT 5;
-    ```
-  - Also exposes a 1-line deterministic failure-avoidance summary (`top failure modes & unreachable z/offset bounds`) and exact intra-session counts (`SELECT COUNT(*) FROM object_states WHERE predicate='in' AND obj_id=? AND t_end IS NULL`).
-- **Arm 3 — `RAGMemoryBackend` (`ActionRAG`)**:
-  - Serializes the exact same `QuantifiedActionRecord`s into structured text chunks and indexes them in a local dense vector store (`FAISS` + `bge-small` / `all-MiniLM-L6-v2` embeddings).
-  - Retrieves top-$k$ chunks by cosine similarity to `task_instruction + init_objects`, truncated to the exact same `max_tokens = 300` budget.
+## 3. Six Orthogonal Baselines (Controlled Comparison Matrix)
 
-### Step 4: Wire Memory Retrieval into `runtime/conversation.py` & `kernel/sandbox.py`
-- **Turn-0 Prior Injection (`runtime/conversation.py`)**: Right after initial `H_0` assembly, append the retrieved `<= 300`-token block under `[QUANTIFIED_ACTION_MEMORY]`. Because this sits inside `H_0`, KV cache reuse for turns $1 \dots K$ is untouched.
-- **Optional Mid-Episode Helper (`kernel/sandbox.py`)**: Expose `mem.get_grasp_prior(obj_label, dims)` (backed by SQLite or RAG depending on the active arm) inside the persistent Python session namespace alongside `robot`, so `Fast-RUA`'s Python code can directly consume numeric offsets (`dx, dy, dz`) without parsing prose.
+*Design rule*: Only include external context-space memory paradigms that map cleanly onto `Fast-RUA`'s unified `retrieve() / record()` interface. Low-level VLA sampling/weight methods (`TraceFlow`, `Retrieve-then-Steer`, `MemoryVLA`) are discussed in Related Work rather than distorted into an incompatible code-agent harness.
 
----
+| ID | Backend | Closest Literature | Storage Structure | Retrieval Mechanism | Expected Strength / Weakness | 
+| ----- | ----- | ----- | ----- | ----- | ----- | 
+| **B0** | `No-Memory` | Vanilla `Fast-RUA` (`2612.06021`) | None | None | Clean baseline; repeats trial-and-error on every episode. | 
+| **B1** | `Dense-RAG` | Household RAG (`2504.21716`) | Embedded text logs of action receipts (Chroma / FAISS + BGE-M3 or lightweight local embedder) | Top-$k$ cosine similarity on task + scene text | Good fuzzy semantic recall; prone to stale-history pollution and repeated-object confusion. | 
+| **B2** | `LEXP-style` | `LEXP` (`2610.41320`) | Structured $(o_t, a_t, r_t, o_{t+1})$ interaction tuples compiled into concise verbal physical lessons | Task/object-scoped lesson injection | Strong cross-object physical generalization; loses exact numeric offset precision. | 
+| **B3** | `IOM-style` | `IOM` (`2607.23702`) | Instance-Object Procedure table keyed strictly by `object_id` | Exact instance-key lookup returning last verified procedure | Cuts redundant exploration steps on repeated instances; weak when unseen object IDs appear. | 
+| **B4** | `ActionSQL` | **Core Structured Proposal** | SQLite relational schema storing quantified kinematic telemetry & receipt status + temporal ordering | Deterministic SQL (`WHERE object_id = ? AND success = 1 ORDER BY timestamp_utc DESC` + `AVG/LAST` offset aggregation) | Zero stale-state drift, exact numerical calibration, `<5ms` query latency; limited fuzzy generalization. | 
+| **B5** | `Hybrid (SQLite + RAG)` | Data-Driven Synthesis | SQLite quantified telemetry + Dense vector index over task descriptions | Vector search finds semantically nearest task/object class -> SQLite pulls latest verified numeric offsets & failure guards | Candidate optimal policy balancing novel-object transfer with exact kinematic precision. | 
 
-## 3. Theoretical & Empirical Contrast: No-Memory vs. SQLite vs. RAG
+## 4. SQLite Schema for Quantified Action Telemetry (`ActionSQL`)
 
-| Dimension | Arm 1: No-Memory (`Fast-RUA`) | Arm 2: SQLite (`ActionSQL`) | Arm 3: Dense RAG (`ActionRAG`) |
-| :--- | :--- | :--- | :--- |
-| **Quantified Offset Transfer** (`rel_dx, dy, dz`, `grip_w`) | None (re-guesses from scratch every episode) | **Exact numeric `AVG`/`MEDIAN` over `status='ok'` rows** | Raw text top-$k$ chunks; LLM must mentally parse & average floats in non-thinking mode |
-| **Failure-Mode Filtering** (`empty_grasp`, `unreachable`) | None | **Deterministic `WHERE status='ok' AND holding=1`** (zero near-miss poisoning) | **High near-miss poisoning risk**: `"status=empty_grasp"` has nearly identical embedding to `"status=ok"` |
-| **Numeric / Dimensional Range Queries** (`abs(w - w0) < 0.04`) | None | **Native SQL range predicates & `R*Tree`** | **Structurally blind** to numeric inequalities in dense vector space |
-| **Exact Counting & Active State** (opaque bin / multi-step) | Context-window only (drifts over long horizon) | **Exact `COUNT(*)` / `WHERE t_end IS NULL`** | Approximate / frequently double-counts or retrieves stale placements |
-| **Open-Vocabulary / Synonym Recall** (`"red mug"` vs `"crimson cup"`) | N/A | **Weaker** (relies on exact label / `FTS5` lexical overlap unless alias table added) | **Stronger** (semantic cosine similarity bridges paraphrases naturally) |
-| **Retrieval Latency & Compute** | 0 ms | **`< 1 ms` CPU** (preserves `<1s` real-time RUA budget) | `20–80 ms` embedding + ANN search (adds GPU/CPU contention with vLLM + SAM3) |
-| **KV-Cache Impact** | Baseline | Same `H_0` prefix (`<= 300` tokens), zero mid-episode cache break | Same `H_0` prefix (`<= 300` tokens), but lower information density per token |
+```
+CREATE TABLE IF NOT EXISTS action_telemetry (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    episode_id      TEXT NOT NULL,
+    step_idx        INTEGER NOT NULL,
+    task_name       TEXT NOT NULL,
+    object_id       TEXT NOT NULL,
+    action_name     TEXT NOT NULL,
+    dx              REAL,
+    dy              REAL,
+    dz              REAL,
+    ee_x            REAL,
+    ee_y            REAL,
+    ee_z            REAL,
+    gripper_closed  INTEGER NOT NULL,
+    gripper_holding INTEGER NOT NULL,
+    success         INTEGER NOT NULL,
+    error_code      TEXT,
+    latency_ms      REAL,
+    timestamp_utc   TEXT NOT NULL
+);
 
----
+CREATE INDEX IF NOT EXISTS idx_obj_task_time
+    ON action_telemetry (object_id, task_name, success, timestamp_utc DESC);
 
-## 4. Claim-Driven Experiment Plan (`M0 -> M3`)
+```
 
-### Frozen Claims
-- **C1 (Action-Memory Value)**: Storing quantifiable action telemetry (`rel_xyz`, `grip_w`, `holding`, `status`) improves `Fast-RUA` success rate and reduces per-episode turns/retries on streaming manipulation tasks over `No-Memory`.
-- **C2 (SQLite > RAG on Quantified Kinematics & State)**: Under matched token budget (`<= 300` tokens), `ActionSQL` outperforms `ActionRAG` on precision grasp-offset reuse, failure-avoidance (zero near-miss poisoning), and exact counting/relocation, while adding `<1 ms` retrieval latency.
-- **C3 (Honest Boundary — Synonym Regime)**: On paraphrased/unseen object names without exact lexical overlap, vanilla `ActionSQL` loses recall to `ActionRAG`, motivating a minimal `FTS5 + Alias` or hybrid fallback.
+* **Receipt-Gated Write Rule**: Every action is logged with its true `success` and `gripper_holding` receipt (preventing hallucinated success from entering the "verified" slice), while failed attempts remain queryable as explicit negative constraints (`WHERE success = 0`) to avoid repeating bad offsets.
 
-### Run Order
-1. **M0 Sanity (CPU-only, Sandbox Runnable)**:
-   - Implement `QuantifiedActionRecord`, `SQLiteMemoryBackend`, and `RAGMemoryBackend` (~450 LOC).
-   - Replay synthetic/logged `Fast-RUA` trajectories with injected `empty_grasp` near-misses and dimensional shifts to verify: (a) SQLite latency `<1 ms`, (b) 0% failed-grasp leakage in SQLite vs. measured near-miss leakage rate in RAG, (c) exact `COUNT(*)` accuracy.
-2. **M1 Baseline Reproduction (`No-Memory`)**:
-   - Run `Fast-RUA-9B-SFT` (or `Fast-RUA-27B-RL`) via `examples/eval/eval_libero.sh` on `LIBERO-PRO` / `LIBERO-Spatial` (streaming 20–50 layouts per task, 3 seeds) and `RoboLab` subset; verify baseline SR, turns/episode, and per-turn latency (`<1s`).
-3. **M2 Main 3-Arm Comparison (`No-Memory` vs. `ActionSQL` vs. `ActionRAG`)**:
-   - Same frozen checkpoint, same streaming task order, same `max_tokens = 300` memory budget.
-   - **Task Suites**:
-     - Suite 1 (Precision & Grasp-Offset Reuse): `LIBERO-PRO` / `RoboLab` repeated object categories across randomized layouts.
-     - Suite 2 (Sequential / Counting / Relocation): Multi-task no-reset sequence (e.g., pack $N$ items, relocate object A then place B beside A).
-     - Suite 3 (Synonym Stress Test): Paraphrased object names to honestly measure the SQLite vs. RAG crossover point.
-   - **Metrics**: Task Success Rate (SR), Avg Turns / Episode, Retry / Empty-Grasp Rate, End-to-End Decision Latency (ms), Memory Retrieval Latency (ms), Token Consumption.
-4. **M3 Ablations**:
-   - `ActionSQL` without `WHERE status='ok'` filter (isolates failure-filtering gain).
-   - `ActionSQL` storing absolute world coords vs. object-relative offsets `rel_dx, dy, dz` (isolates geometric transferability).
-   - `ActionSQL` with vs. without `episode_success` (proves proprioceptive `holding`/`status` receipts alone suffice in zero-reward deployment).
+## 5. Evaluation Protocol & Task Regimes
 
-### Pass / Kill Criteria
-- **Pass**: `ActionSQL` improves SR by $\ge 5$pp over `No-Memory` on streaming tasks and beats `ActionRAG` by $\ge 5$pp on precision/counting suites (with lower empty-grasp retry rate and `<1 ms` retrieval overhead).
-- **Kill / Pivot**: If `Fast-RUA`'s non-thinking SFT policy ignores Turn-0 numeric priors in `H_0` (zero delta between all 3 arms), shift injection from prose in `H_0` to **direct Python variable pre-population** (`GRASP_PRIORS = {...}`) inside `kernel/sandbox.py` so the code-generating model uses it natively.
+To produce an actionable decision boundary rather than a single average score, evaluate all 6 backends across **4 diagnostic regimes** (first in a fast CPU mock harness, then on LIBERO multi-episode suites):
+
+1. **Regime A — Repeated Object & Offset Calibration**: Same object encountered across 5–10 episodes with non-trivial grasp offsets; tests whether `ActionSQL` and `IOM-style` converge faster than `Dense-RAG`.
+
+2. **Regime B — Dynamic State Overwrite / Anti-Stale**: Object pose, container state (open/closed), or target slot changes mid-session; tests resistance to outdated retrieval (`2504.21716` failure mode).
+
+3. **Regime C — Novel Object / Semantic Transfer**: New object instance sharing functional category with prior episodes; tests whether `LEXP-style`, `Dense-RAG`, and `Hybrid` outperform strict key lookup (`IOM-style` / pure `ActionSQL`).
+
+4. **Regime D — Long-Horizon Noise Scaling**: Inject 50–500 historical action records into the store; measure retrieval latency (ms), prompt token overhead, and accuracy degradation.
+
+### Core Metrics
+
+* **Success Rate (SR %)** per regime and overall
+
+* **Steps-to-Success / Retry Reduction (%)** on repeat encounters (comparable to `IOM`)
+
+* **Stale-Action Error Rate (%)** (actions conditioned on superseded object state)
+
+* **Retrieval Latency (ms)** and **Injected Prompt Tokens** (preserving `Fast-RUA`'s `<1s` latency budget)
+
+## 6. Execution Milestones
+
+* **M0 (CPU Prototype, 1–2 days)**: Implement `MemoryBackend` + all 6 backends (`B0`–`B5`) in pure Python (`sqlite3`, lightweight local embeddings / BM25+dense mock) and run unit + synthetic 4-regime stress tests (100% reproducible without GPU).
+
+* **M1 (`Fast-RUA` Harness Integration & LIBERO Runs)**: Wire `MemoryBackend` into `roboterax/Fast-RUA` (`episode.py`, `results.py`) and run multi-episode LIBERO evaluations under fixed token budgets.
+
+* **M2 (Failure Taxonomy & Optimal Policy Analysis)**: Produce the 4-regime decision matrix, inspect where each backend breaks, refine `B5 (Hybrid)` based on empirical failure modes, and decide between Workshop/RA-L/arXiv submission vs. CoRL/NeurIPS D&B expansion.
