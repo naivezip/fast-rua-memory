@@ -2,7 +2,8 @@
 
 > **Repository**: `naivezip/fast-rua-memory`
 > **Locked Baseline**: `roboterax/Fast-RUA` (`Qwen3.8-27B` non-thinking + 3D Python harness, zero weight retraining)
-> **Scope**: `M0.5` (Leak-Free Local CPU Sim) → `M1` (Multi-Episode Perturbed LIBERO) → `M2` (Real Franka FR3 + Robotiq 2F-85)
+> **Hardware Baseline**: Minimum **dual RTX 5090** (`2 × 32 GB = 64 GB VRAM`)
+> **Scope**: `M0.5` (Leak-Free Local Sim) → `M1` (Multi-Episode Perturbed LIBERO) → `M2` (Real Franka FR3 + Robotiq 2F-85)
 > **Decisions Traceability**: Every component below implements `ADR-01` through `ADR-17` in [DECISIONS.md](./DECISIONS.md).
 
 ---
@@ -22,9 +23,9 @@ flowchart TB
         Hook["FastRUAMemoryHook (H0 Summary <=150 tok + Fault Fallback <=120 tok, <=1 Frame)"]
         Proxy["RobotProxyWrapper (Intercepts Robot._call)"]
         SandboxAPI["Read-Only Sandbox API (memory.prior / failures / inspect_frame)"]
-        Resolver["EntityResolver (oracle | perception: Text + 3D Size + HSV + IDSwitchNoise)"]
+        Resolver["EntityResolver (oracle | perception: 3D Size Hard Filter + 256d Multimodal Vec + IDSwitchNoise)"]
         Guard["Real-Robot SafetyGuard (<=5cm Clamp + table_guard + dry_run + calib_hash)"]
-        Embed["TextEmbedder (Hash for Unit Tests | CPU ONNX MiniLM/BGE for Formal Runs)"]
+        Embed["UnifiedEmbedder (Hash+HSV CI | Dual-5090 WeMM-Omni-0.9B Loopback or EmbeddingGemma-2 440M, 256d MRL)"]
         Writer["Async Single-Writer Queue (<2ms Enqueue, 4-Event 480p Wrist+Ext Capture)"]
         DB[("Single-File SQLite (WAL)\nentities | entity_aliases | action_telemetry | prior_versions | keyframes BLOB <=200MB")]
     end
@@ -56,9 +57,9 @@ Upstream `harness/src/rua_harness/robot/proxy.py` routes every robot command thr
 
 | Intercepted `_call` | Captured Metadata | Memory & Keyframe Side Effects |
 | :--- | :--- | :--- |
-| `find(cam, text, ...)` | Raw query phrase, SAM3 `Mask` bbox/polygon, RGB image | Extract normalized phrase + lightweight HSV mask histogram; cache pending visual signature in episode scratchpad |
+| `find(cam, text, ...)` | Raw query phrase, SAM3 `Mask` bbox/polygon, RGB image | Extract normalized phrase + SAM3 mask crop (plus HSV fallback for CI); encode 256d multimodal vector via `UnifiedEmbedder` and cache pending visual signature in episode scratchpad |
 | `measure(target, ...)` | 3D `Thing(.center, .top, .size, .grip_yaw, .on_z)` | Run `EntityResolver.resolve(...)` to obtain `canonical_entity_id`; enqueue `measure` keyframe (wrist/external 480p); record baseline `measured_center` / `measured_yaw` |
-| `goto(arm, xyz, ...)` | Target `xyz`, `pitch/yaw/roll`, `gentle`, `contact`, `dry_run`, returned `Move` | Compute object-relative residual `(dx, dy, dz, dyaw)` against latest `measure()` baseline; on approach before grasp, capture `pre_grasp` wrist+external frame; on `Blocked` / `Dropped` / `NotExecuted`, immediately log fault receipt + `fault_abort` frame and arm host event fallback |
+| `goto(arm, xyz, ...)` | Target `xyz`, `pitch/yaw/roll`, `gentle`, `contact`, `dry_run`, returned `Move` | Compute object-local `measured_yaw`-rotated residual `(dx, dy, dz, dyaw)` (`R(-measured_yaw) @ (p_exec_xy - p_meas_xy)`) against latest `measure()` baseline; on approach before grasp, capture `pre_grasp` wrist+external frame; on `Blocked` / `Dropped` / `NotExecuted`, immediately log fault receipt + `fault_abort` frame and arm host event fallback |
 | `gripper(arm, opening)` | `Grip(.opening, .width_m, .holding)` | On grasp close + subsequent lift verification, commit receipt with `gripper_holding` truth; capture `post_grasp` frame; update `prior_versions` state machine |
 | `operator_stop` (`'q'` / `Ctrl+C`) | Active prior ID, current step, abort timestamp | Log `outcome='OPERATOR_ABORT'` + `fault_abort` frame; **immediately mark used prior `superseded`** and add offset to `avoid_offsets` (`ADR-15`) |
 
@@ -103,7 +104,10 @@ CREATE TABLE IF NOT EXISTS entities (
     size_x              REAL,
     size_y              REAL,
     size_z              REAL,
-    hsv_hist_json       TEXT,                   -- lightweight 24-bin HSV histogram over SAM3 mask
+    hsv_hist_json       TEXT,                   -- optional CI/fallback 24-bin HSV histogram over SAM3 mask
+    embed_model         TEXT,                   -- e.g. 'wemm-omni-0.9b', 'embeddinggemma-2-440m', 'hash_ci'
+    embed_dim           INTEGER DEFAULT 256,    -- MRL dimension (default 256)
+    entity_vec_blob     BLOB,                   -- L2-normalized float32 vector isolated by embed_model
     last_world_x        REAL,
     last_world_y        REAL,
     last_world_z        REAL,
@@ -151,10 +155,10 @@ CREATE TABLE IF NOT EXISTS prior_versions (
     canonical_entity_id TEXT NOT NULL REFERENCES entities(canonical_entity_id),
     task_name           TEXT NOT NULL,
     object_state        TEXT NOT NULL,          -- e.g. 'closed', 'open', 'upright', 'unknown'
-    dx                  REAL NOT NULL,          -- residual vs robot.measure().center (meters)
+    dx                  REAL NOT NULL,          -- object-local rotated residual R(-measured_yaw)*(p_exec-p_meas) (meters)
     dy                  REAL NOT NULL,
     dz                  REAL NOT NULL,
-    dyaw                REAL NOT NULL DEFAULT 0.0, -- residual vs grip_yaw (degrees)
+    dyaw                REAL NOT NULL DEFAULT 0.0, -- normalized residual vs grip_yaw in [-180, 180) (degrees)
     pitch               REAL,
     roll                REAL,
     grip_width          REAL,
@@ -232,42 +236,46 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
 | **`OPERATOR_ABORT`** (`'q'` / `Ctrl+C` on FR3) | **Immediately** mark `used_prior_id` as `superseded ('operator_abort')` (`fail_streak = 2`, `confidence = 0.0`). | Append executed residual as high-priority negative guard |
 | **Calibration Hash Change** (`calib_hash` mismatch) | Old epoch priors automatically excluded from exact `active` queries (`WHERE calib_hash = ?`); optionally exposed only as low-confidence sibling hints if enabled. | Isolated per `calib_hash` |
 
-### 4.2 Dual-Mode `EntityResolver` (`ADR-04`, `ADR-09`)
+### 4.2 Dual-Mode `EntityResolver` (`ADR-04`, `ADR-09`, `ADR-12`)
 
 - **`oracle` mode**: Direct deterministic mapping from simulator entity ID (`sim_obj_id`) → `canonical_entity_id`. Used to establish the clean retrieval upper bound.
-- **`perception` mode** (zero-VRAM, `< 1 ms` CPU):
-  1. Normalize `robot.find` noun phrase (`lowercase`, strip articles/adjectives to stem bucket).
-  2. Filter candidate entities within `(robot_profile, category/phrase)` whose 3D `size` (`Thing.size`) is within `±25%` (or `±2.5 cm`).
-  3. Score candidates by weighted combination of 24-bin SAM3-mask **HSV histogram cosine similarity** (`w=0.55`), normalized **3D size similarity** (`w=0.30`), and **3D world proximity** (`w=0.15`, disabled when episode resets layout).
-  4. If top score `>= 0.78`: resolve to existing `canonical_entity_id` (recording soft alias if phrase differs). Else: register new `canonical_entity_id` and allow `Hybrid(SQL+RAG)` to pull sibling priors.
+- **`perception` mode** (Two-Stage Multimodal Gated Matcher on Dual RTX 5090; `Hash + HSV` fallback in offline CI):
+  1. **Stage 1 — 3D Geometric Hard Filter**: Filter candidate entities in `(robot_profile, embed_model)` whose 3D `size` (`Thing.size`) falls within `±25%` (or `±2.5 cm`) to prevent cross-scale false merges. Never compare vectors across mismatched `embed_model` values.
+  2. **Stage 2 — Unified Multimodal Vector Scoring**: Encode `(SAM3 mask crop + normalized robot.find phrase)` into an MRL **256-dim L2-normalized vector** via `UnifiedEmbedder` (`< 50 ms` p95 on 5090) and score candidates by multimodal cosine similarity (optionally adding bounded 3D proximity tie-breaking when the scene is unreset).
+  3. **Threshold Routing**: If top score `>= 0.85` (high threshold): resolve to existing `canonical_entity_id` for exact `ActionSQL` lookup (recording a soft alias if the phrase differs). Else: register a new `canonical_entity_id` and let `Hybrid(SQL+RAG)` query the same 256d vector space at a mid threshold to transfer verified sibling residuals.
 - **`IDSwitchNoiseInjector` (Benchmark Stress Axis)**: Wraps `EntityResolver` with configurable probability `p_switch ∈ {0.0, 0.10, 0.20}` (either splitting one true object into a phantom ID or colliding two sibling objects onto one ID) to plot exact degradation curves.
 
-### 4.3 Real-Robot Physical Safety Guard (`ADR-15`, `ADR-16`, `ADR-17`)
+### 4.3 Real-Robot Physical Safety Guard & Dual-5090 Isolation (`ADR-12`, `ADR-15`, `ADR-16`, `ADR-17`)
 
-1. **Residual Clamping**: Reject any retrieved `(dx, dy, dz, dyaw)` exceeding `|dx|, |dy|, |dz| <= 0.05 m` or `|dyaw| <= 30°` (configurable per `robot_profile`), falling back silently to raw `robot.measure()`.
+1. **Object-Local Rotated Residual Clamping**: Reconstruct target XY via `p_target_xy = p_meas_xy + R(+measured_yaw) @ delta_xy` and reject any retrieved `(dx, dy, dz, dyaw)` exceeding `|dx|, |dy|, |dz| <= 0.05 m` or `|dyaw| <= 30°` (configurable per `robot_profile`), falling back silently to raw `robot.measure()`.
 2. **Table Clearance & Reachability Preflight**: Before executing a first-time reused prior on real FR3, verify `z_target >= table_z + clearance` (`table_guard`) and require/emit `goto(..., dry_run=True)` reachability check.
 3. **Async Single-Writer Queue**: Main control thread copies resized `480p` RGB numpy frames into an in-memory bounded `queue.Queue(maxsize=32)` (`< 2 ms` enqueue). Dedicated daemon writer thread handles JPEG encoding (`q=80`), SQLite `WAL` inserts, and ring-buffer eviction; under queue pressure, drop `measure` frames first while always preserving `fault_abort` and `post_grasp`.
+4. **Dual RTX 5090 VRAM & Dependency Isolation**: Reserve `1–4 GB` out of `64 GB` VRAM for `UnifiedEmbedder`. When running `WeMM-Embedding-Omni-0.9B` (or `3B` under FP8 `Fast-RUA-27B`), deploy it in an isolated `vLLM`/`SGLang` Docker container or dedicated venv on `127.0.0.1:8000` so its strict `transformers==5.11.0` pin never conflicts with `roboterax/Fast-RUA`. When running unquantized BF16 `Fast-RUA-27B` (`~54 GB` weights) with tight KV-cache headroom, default to `EmbeddingGemma 2` (440M text+image, audio disabled, `< 1 GB` VRAM).
 
 ---
 
 ## 5. Controlled Comparison Matrix & Embedder Fairness (`ADR-10`, `ADR-12`)
 
-### 5.1 Five Core Backends + Two `ActionSQL` Ablations
+### 5.1 Five Core Backends + Three Ablations
 
 | ID | Variant | Retrieval & Storage Mechanism | Scientific Hypothesis Tested |
 | :--- | :--- | :--- | :--- |
 | **B0** | `No-Memory` | Stateless vanilla `Fast-RUA` | Zero-memory baseline (re-pays trial-and-error every episode) |
-| **B1** | `Dense-RAG` | Top-$k$ cosine similarity over textified action logs (`TextEmbedder`) | Semantic fuzzy recall vs. stale-history pollution & repeat-interaction drift (`2504.21716`) |
+| **B1** | `Dense-RAG` | Top-$k$ cosine similarity over multimodal/text action logs (`UnifiedEmbedder`, 256d MRL) | Strong 2026-grade fuzzy recall vs. stale-history pollution & repeat-interaction drift (`2504.21716`, `PACMI`) |
 | **B2** | `LEXP-style` | Category-scoped compiled verbal physical lessons (coarse rounded hints + failure notes) | Tests *"quantified numeric telemetry vs. prose-only lessons"* (`Self-Shot` / `LEXP`) |
-| **B3** | `ActionSQL` | Receipt-gated `WAL` SQLite (`prior_versions` + soft invalidation + `avoid_offsets` + `calib_hash`) | Core structured exact-instance telemetry store (`< 5 ms` lookup, minimal stale error) |
-| **B4** | `Hybrid (SQL+RAG)` | Exact `ActionSQL` first → `TextEmbedder` sibling fallback into `ActionSQL` verified residuals on miss | Balances exact repeated-object precision with novel-object semantic transfer |
+| **B3** | `ActionSQL` | Receipt-gated `WAL` SQLite (`prior_versions` + soft invalidation + `avoid_offsets` + `calib_hash`) | Core structured exact-instance telemetry store (`< 5 ms` SQL lookup, minimal stale error) |
+| **B4** | `Hybrid (SQL+RAG)` | Exact `ActionSQL` first → unified 256d multimodal sibling fallback into `ActionSQL` verified residuals on miss | Balances exact repeated-object precision with novel-object visual-semantic transfer |
 | **A1** | `ActionSQL-NoAntiStale` | `B3` with soft-invalidation & state-flip versioning disabled (functionally `IOM`-equivalent) | Isolates value of versioned anti-stale hygiene on Regime B & D |
 | **A2** | `ActionSQL-NoNegConstraints` | `B3` with `avoid_offsets` suppressed | Isolates value of explicit negative failure guards |
+| **A3** | `Embedder Sensitivity` | Swap `bge-small-en-v1.5 (33M)` vs. `EmbeddingGemma 2 (440M, 256d)` vs. `WeMM-Embedding-Omni-0.9B (256d)` on `B1`/`B4` | Proves `ActionSQL` advantage stems from state hygiene (not weak RAG embedder) and measures multimodal gains on Regime C & textured ID-switch |
 
-### 5.2 `TextEmbedder` Protocol (`ADR-12`)
+### 5.2 `UnifiedEmbedder` Protocol (`ADR-12`)
 
-- **Unit Tests / Offline CI**: Deterministic 128-dim character/word hash (`blake2b`), zero network/model download, `< 1 s` full test suite.
-- **Formal Benchmarks (M0.5 Final Tables, M1 LIBERO, Real FR3)**: Local CPU ONNX semantic encoder (`sentence-transformers/all-MiniLM-L6-v2` or `BAAI/bge-small-en-v1.5`, `< 200 MB` RAM, `< 10 ms`/query), guaranteeing fair paraphrase/synonym generalization for `Dense-RAG` and `Hybrid`.
+- **Unit Tests / Offline CI**: Deterministic `Hash + HSV` fallback (`blake2b` + 24-bin HSV), zero network/model download, `< 1 s` full test suite.
+- **Formal Benchmarks (M0.5 Final Tables, M1 LIBERO, Real FR3 on Dual RTX 5090)**: Unified multimodal 256-dim MRL encoder taking `(SAM3 crop + object phrase)`:
+  - **Primary**: `WeMM-Embedding-Omni-0.9B` (FP8 `~1 GB`, isolated local `vLLM`/`SGLang` loopback at `127.0.0.1:8000`; `3B` if FP8 `Fast-RUA-27B` leaves headroom).
+  - **Tight-VRAM Alternative**: `EmbeddingGemma 2` (440M text+image selective load, audio encoder disabled, `< 1 GB` VRAM, in-process compatible).
+  - **Text-Only Ablation Anchor (`A3`)**: `BAAI/bge-small-en-v1.5` (33M ONNX).
 
 ---
 
@@ -277,7 +285,7 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
 **Goal**: Build the production `fast_rua_memory` Python package and prove honest separation across all `5` backends + `2` ablations locally on CPU before spending GPU hours.
 
 - **Key Deliverables**:
-  1. **Core Package (`src/fast_rua_memory/`)**: `schema.py`, `sqlite_store.py` (`WAL` + 5-table DDL + async single-writer queue + `200 MB` ring eviction), `resolver.py` (`oracle` + zero-VRAM `perception` + `IDSwitchNoiseInjector`), `safety.py` (clamp + `dry_run` gate + `calib_hash`), `embedder.py` (`HashEmbedder` + `OnnxEmbedder`), `backends.py` (`B0`–`B4` + `A1`–`A2`), `hook.py` (`FastRUAMemoryHook` + `RobotProxyWrapper`).
+  1. **Core Package (`src/fast_rua_memory/`)**: `schema.py`, `sqlite_store.py` (`WAL` + 5-table DDL with `embed_model`/`entity_vec_blob` + async single-writer queue + `200 MB` ring eviction), `resolver.py` (`oracle` + 2-stage multimodal `perception` + `IDSwitchNoiseInjector`), `safety.py` (object-local `measured_yaw` rotation + clamp + `dry_run` gate + `calib_hash`), `embedder.py` (`HashHsvEmbedder` + `WeMMLoopbackEmbedder` + `EmbeddingGemma2Embedder` + `OnnxBgeEmbedder`), `backends.py` (`B0`–`B4` + `A1`–`A3`), `hook.py` (`FastRUAMemoryHook` + `RobotProxyWrapper`).
   2. **Leak-Free Local Simulator Fix (`ADR-14`)**: Remove the legacy `0.52 * (true_offset - est)` oracle leakage that inflated `B0: No-Memory` to `93.68%` SR. Replace with realistic noisy local exploration:
      - Blind/noisy visual estimate on step 1 (`±3.5 cm` initial perception bias on hard-to-grasp geometries);
      - Coarse contact-direction feedback only when within touch radius (zero access to exact `true_offset`);
@@ -289,7 +297,7 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
      - **Regime C (Novel Paraphrased Sibling Transfer)**: Unseen object instances with paraphrased descriptions (e.g., `porcelain_cup` ← `ceramic_mug`) testing real ONNX semantic transfer.
      - **Regime D (Long-Horizon Distractor Scaling)**: `50 / 200 / 500` historical distractor receipts measuring SR, stale error, p95 retrieval latency (`ms`), and injected token count.
      - **Stress Axis**: Repeat Regimes A–D at `p_switch ∈ {0%, 10%, 20%}` via `IDSwitchNoiseInjector`.
-  4. **Unit & Contract Tests (`pytest`)**: Verify `WAL` concurrency, `< 2 ms` async enqueue, `active`-protected ring eviction, `5 cm` safety clamp, `OPERATOR_ABORT` immediate superseding, `calib_hash` epoch isolation, and `<= 150 / 120` token caps.
+  4. **Unit & Contract Tests (`pytest`)**: Verify `WAL` concurrency, `< 2 ms` async enqueue, `active`-protected ring eviction, object-local `measured_yaw` rotation round-trip (including `90°` / `180°` yaw turns), `embed_model` vector-space isolation, `5 cm` safety clamp, `OPERATOR_ABORT` immediate superseding, `calib_hash` epoch isolation, and `<= 150 / 120` token caps.
 
 ### Stage 2 — M1: Zero-Invasion `Fast-RUA` Wrapper & Multi-Episode Perturbed LIBERO
 **Goal**: Validate the identical plugin package inside real `roboterax/Fast-RUA` + MuJoCo LIBERO under frozen `Qwen3.8-27B-RL` weights.
@@ -314,8 +322,8 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
 
 ### Pass / Kill Gates
 - **M0.5 Pass**: On the leak-free simulator (`0%` ID-switch), `B0: No-Memory` SR sits in a realistic `40%–65%` band (not saturated at `93%+`); `ActionSQL` and `Hybrid` reduce stale-action error by `>= 80%` vs. `Dense-RAG` on Regimes B & D; `Hybrid` beats pure `ActionSQL` by `>= 15 pp` on paraphrased Regime C via ONNX transfer; p95 SQLite retrieval stays `< 5 ms`.
-- **M1 Pass**: On multi-episode perturbed LIBERO with frozen `Fast-RUA-27B`, `Hybrid(SQL+RAG)` improves repeat/perturbed SR or cuts average steps by `>= 20%` over `No-Memory` while keeping median turn latency `< 1 s` and KV-cache prefix breaks at `0` (excluding natural `conversation.py` image-window trims).
-- **Kill / Pivot Trigger**: If `perception` mode `EntityResolver` loses `> 50%` of `ActionSQL`'s gain under realistic `15%–20%` ID-switch noise despite HSV + 3D size matching, activate the fallback plan of adding a lightweight cropped visual embedding (`MobileCLIP` / quantized `SigLIP` on CPU) to `EntityResolver`.
+- **M1 Pass**: On multi-episode perturbed LIBERO with frozen `Fast-RUA-27B` on dual RTX 5090, `Hybrid(SQL+RAG)` improves repeat/perturbed SR or cuts average steps by `>= 20%` over `No-Memory`, keeps `EntityResolver` **False Merge Rate `< 3%`**, multimodal encode **p95 latency `< 50 ms`**, median turn latency `< 1 s`, and KV-cache prefix breaks at `0` (excluding natural `conversation.py` image-window trims).
+- **Kill / Pivot Trigger**: If `WeMM-Embedding-Omni-0.9B` loopback encode exceeds `50 ms` p95 or `EntityResolver` False Merge Rate exceeds `3%` under textured scenes, switch default to in-process `EmbeddingGemma 2` (440M text+image, 256d) or tighten the 3D `size` gate and high similarity threshold.
 
 ### Key Failure Modes & Mitigations
 
@@ -325,4 +333,4 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
 | Occasional `5%` physical gripper slip wipes out a good calibrated prior | Soft invalidation (`ADR-07`) decays confidence on first slip and only supersedes on `fail_streak >= 2`, state flip, or `OPERATOR_ABORT` |
 | Stale prior causes physical collision after camera bump on FR3 | `(robot_profile, calib_hash)` epoch isolation (`ADR-16`) + `5 cm` physical clamp + `table_guard` + `dry_run=True` preflight (`ADR-15`) |
 | Keyframe JPEG encoding stalls `< 1 s` control loop or fills disk | Event-only 4-point capture (`480p`, q=80) + async single-writer `WAL` thread (`< 2 ms` enqueue) + `200 MB` ring buffer protecting `active` frames (`ADR-13`, `ADR-17`) |
-| Reviewers challenge `Dense-RAG` fairness | `TextEmbedder` protocol runs real CPU ONNX semantic embeddings (`all-MiniLM-L6-v2` / `bge-small-en-v1.5`) on all formal benchmarks (`ADR-12`) |
+| Reviewers challenge `Dense-RAG` fairness or `EntityResolver` ID-switch fragility | `UnifiedEmbedder` runs 2026-grade multimodal 256d embeddings (`WeMM-Embedding-Omni-0.9B` or `EmbeddingGemma 2` 440M) on dual RTX 5090 + `A3: Embedder Sensitivity` ablation (`ADR-09`, `ADR-10`, `ADR-12`) |

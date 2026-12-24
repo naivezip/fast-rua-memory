@@ -15,13 +15,13 @@ This repository is currently locked at the **architecture & execution plan** sta
 ## Core Architecture At a Glance
 
 - **Zero-Invasion Integration**: Intercepts `Fast-RUA`'s unified `Robot._call()` proxy boundary without modifying upstream `roboterax/Fast-RUA` source files.
-- **Quantified Object-Relative Memory**: Stores hardware-receipt-gated 3D grasp residuals `(dx, dy, dz, dyaw)` and grasp flags (`pitch, roll, grip_width, gentle, contact`) relative to `robot.measure()`, scoped by `(robot_profile, calib_hash)`.
+- **Quantified Object-Relative Memory**: Stores hardware-receipt-gated 3D grasp residuals `(dx, dy, dz, dyaw)` in the object-local `measured_yaw` rotated frame and grasp flags (`pitch, roll, grip_width, gentle, contact`) relative to `robot.measure()`, scoped by `(robot_profile, calib_hash)`.
 - **Hybrid Two-Stage Read Path**: Injects a strictly bounded `<= 150 token` summary at episode start (`H_0`) to preserve chronological KV-cache prefix reuse, paired with host event-driven fallback on `Blocked` / `Dropped` / `OPERATOR_ABORT` (`<= 120 tokens` + `<= 1` lazy keyframe, max `2`/episode) and read-only sandbox helpers (`memory.prior()`, `memory.inspect_frame()`).
 - **Single-File `WAL` SQLite + Lazy Keyframes**: Persists telemetry, versioned soft-invalidated priors (`active` / `superseded` + `avoid_offsets`), and wrist-priority 480p JPEG blobs (`<= 200 MB` ring buffer protecting `active` references) via a background single-writer queue (`< 2 ms` main-loop enqueue).
 - **Real-Robot Safety First**: Physical residual clamping (`<= 5 cm`), `table_guard` clearance, `dry_run=True` preflight before first reuse, immediate `OPERATOR_ABORT` invalidation on `'q'` / `Ctrl+C`, and automatic calibration-epoch isolation on `fr3.local.json` hash changes.
 
 ## Roadmap
 
-1. **M0.5 (Local CPU Simulation)**: Replace the legacy leaky simulator with an honest local exploration physics benchmark (`5` backends + `2` `ActionSQL` ablations × `4` regimes × `3` ID-switch noise levels `0%/10%/20%`), using CPU ONNX `all-MiniLM-L6-v2` / `bge-small-en-v1.5` for formal `Dense-RAG` and `Hybrid` runs.
+1. **M0.5 (Local Simulation & Core Verification)**: Replace the legacy leaky simulator with an honest local exploration physics benchmark (`5` backends + `3` ablations including `A3: Embedder Sensitivity` × `4` regimes × `3` ID-switch noise levels `0%/10%/20%`), using a unified MRL 256-dim multimodal encoder (`WeMM-Embedding-Omni-0.9B` or `EmbeddingGemma 2` 440M text+image on the minimum dual RTX 5090 baseline; `Hash + HSV` for offline CI).
 2. **M1 (`Fast-RUA` + Multi-Episode Perturbed LIBERO)**: Mount the `_call` wrapper onto `roboterax/Fast-RUA` on a multi-episode non-resetting / perturbed LIBERO benchmark; verify zero-shot trigger rate, KV-cache hits, and `< 1 s` per-turn latency.
 3. **M2 (Real Franka FR3 + Robotiq 2F-85)**: Validate calibration epoch switching, safety clamps + `dry_run`, live `OPERATOR_ABORT` soft-invalidation, wrist-camera lazy frame inspection, and repeat/perturbed tabletop manipulation.

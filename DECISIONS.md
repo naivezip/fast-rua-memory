@@ -11,13 +11,13 @@ All 17 architectural decisions (`ADR-01` through `ADR-17`) settled through four 
 | **ADR-03** | Read Path & KV-Cache Contract | Hybrid two-stage read: bounded startup summary (`H_0`) + read-only sandbox helpers |
 | **ADR-04** | Entity Identity Architecture | Dual-mode `EntityResolver` (`oracle` upper-bound mode + `perception` / noisy mode) |
 | **ADR-05** | Write Authority & Visual Evidence | Low-level hardware receipts write structured tables automatically + lazy keyframe handles |
-| **ADR-06** | Coordinate Frame & Granularity | Object-relative 3D residuals `(dx, dy, dz, dyaw)` + grasp flags (`pitch, roll, grip_width, gentle, contact`) |
+| **ADR-06** | Coordinate Frame & Granularity | Object-local `measured_yaw`-rotated 3D residuals `(dx, dy, dz, dyaw)` + grasp flags (`pitch, roll, grip_width, gentle, contact`) |
 | **ADR-07** | Anti-Stale & Invalidation Policy | Versioned soft-invalidation (`active`/`superseded`, `fail_streak >= 2`, state-flip immediate flip, retain `avoid_offsets`) |
 | **ADR-08** | Zero-Shot Trigger Guarantee | Host event-driven fallback on `Blocked`/`Dropped`/`OPERATOR_ABORT` + optional sandbox `memory.*` functions |
-| **ADR-09** | Unprivileged Perception Matching | Zero-VRAM matcher (normalized phrase + 3D `size` + mask HSV histogram + spatial proximity) + `IDSwitchNoiseInjector` |
-| **ADR-10** | Baseline Matrix & First Target | `5` backends (`No-Memory`, `Dense-RAG`, `LEXP`, `ActionSQL`, `Hybrid`) + `IOM` inside `ActionSQL` ablation; local sim first |
+| **ADR-09** | Unprivileged Perception Matching | Two-stage gated matcher (3D `size` hard filter + MRL 256d multimodal `SAM3 crop + phrase` vector; `Hash+HSV` CI fallback) + `IDSwitchNoiseInjector` |
+| **ADR-10** | Baseline Matrix & First Target | `5` backends (`No-Memory`, `Dense-RAG`, `LEXP`, `ActionSQL`, `Hybrid`) + `3` ablations (`IOM`, `NoNegConstraints`, `A3: Embedder Sensitivity`); local sim first |
 | **ADR-11** | Upstream `Fast-RUA` Integration | Zero-invasion runtime proxy wrapper intercepting `Robot._call()` + `episode` / `kernel` boundary |
-| **ADR-12** | Embedding Backend Fairness | `TextEmbedder` protocol: deterministic hash for unit tests; CPU ONNX (`all-MiniLM-L6-v2` / `bge-small-en-v1.5`) for formal benchmarks |
+| **ADR-12** | Unified Multimodal Embedder (Dual 5090) | `UnifiedEmbedder` protocol (256d MRL): `Hash+HSV` for offline CI; `WeMM-Embedding-Omni-0.9B` (isolated loopback service, `3B` if FP8 headroom) or `EmbeddingGemma 2` (440M text+image) on dual RTX 5090 |
 | **ADR-13** | Storage Topology & Hard Budgets | Single-file `WAL` SQLite with `keyframes` BLOBs (`<= 200 MB` ring buffer protecting `active` refs); `<= 150 / 120` tok & `<= 2` auto-frames/ep |
 | **ADR-14** | Local Simulation Rigor | Staged plan: M0.5 fixes `true_offset` leakage + adds ID-switch sweep → M1 connects real LIBERO / `Fast-RUA` |
 | **ADR-15** | Real-Robot Safety & Human Stop | Physical residual clamp (`<= 5 cm`) + `table_guard` + `dry_run=True` preflight; `OPERATOR_ABORT` immediately supersedes used prior |
@@ -74,11 +74,11 @@ All 17 architectural decisions (`ADR-01` through `ADR-17`) settled through four 
 
 ### Group 3: Representation & Anti-Stale Lifecycle
 
-#### ADR-06 (Q6): Object-Relative 3D Geometry Residuals + Grasp Flags
-- **Decision**: Store and recommend grasp priors in the **object-local frame** relative to `robot.measure()`'s output: `(dx, dy, dz, dyaw)` plus `(pitch, roll, grip_width, gentle, contact)`. Record absolute `ee_pose` solely as an audit/displacement column, never as a direct movement recommendation.
-- **Rejected**: (B) World-pose replay for static fixtures; (C) Full multi-step trajectory macro templates in v1.
-- **Rationale**: Tabletop layouts randomize across episodes in LIBERO, RoboLab, and real-world rearrangement; object-relative residuals are translation/rotation-invariant and directly correct `robot.measure()` perception biases.
-- **Revisit Trigger**: Articulated fixed-base fixtures (e.g., bolted cabinets) show world-frame repeatability benefits not captured by `measure()` residuals.
+#### ADR-06 (Q6): Object-Local Rotated 3D Geometry Residuals + Grasp Flags
+- **Decision**: Store and recommend grasp priors in the **object-local `measured_yaw`-rotated frame** relative to `robot.measure()`'s output: `(dx, dy, dz, dyaw)` plus `(pitch, roll, grip_width, gentle, contact)`. On write, transform world-frame displacement into the object frame via inverse planar rotation `delta_xy = R(-measured_yaw) @ (p_exec_xy - p_meas_xy)`; on read, reconstruct via `p_target_xy = p_meas_xy + R(+measured_yaw) @ delta_xy`. Normalize `dyaw` to `[-180°, 180°)` and document `180°` yaw-symmetry ambiguity bounds for symmetric objects. Record absolute `ee_pose` solely as an audit/displacement column, never as a direct movement recommendation.
+- **Rejected**: (B) World-pose replay for static fixtures; (C) Full multi-step trajectory macro templates in v1; (D) World-axis-aligned `(dx, dy)` addition without `measured_yaw` rotation (breaks whenever an object rotates in-plane across episodes).
+- **Rationale**: Tabletop layouts randomize both translation and planar orientation across episodes in LIBERO, RoboLab, and real-world rearrangement; rotating `(dx, dy)` into the object-local yaw frame ensures genuine translation and rotation invariance for off-center grasp targets (e.g., mug handles).
+- **Revisit Trigger**: Articulated fixed-base fixtures (e.g., bolted cabinets) or 6-DoF tilted objects require full `SO(3)` local rotation rather than planar `measured_yaw`.
 
 #### ADR-07 (Q7): Versioned Soft-Invalidation with Negative Constraints
 - **Decision**: Maintain explicit `prior_versions` rows with `(version, status ∈ {'active','superseded'}, success_count, fail_streak, confidence)`. Object-state flips (`closed` ↔ `open`) or `OPERATOR_ABORT` immediately supersede the active prior; a single transient slip (`Dropped`) decays confidence and logs an `avoid_offset` without wiping calibrated priors; `fail_streak >= 2` or large miss error marks the version `superseded`.
@@ -96,17 +96,19 @@ All 17 architectural decisions (`ADR-01` through `ADR-17`) settled through four 
 - **Rationale**: Deconfounds memory retrieval failures from entity-tracking errors and yields a clean sensitivity curve.
 - **Revisit Trigger**: None — core structural invariant.
 
-#### ADR-09 (Q9): Zero-VRAM Perception Matcher + Controllable `IDSwitchNoiseInjector`
-- **Decision**: Implement `perception` mode using zero-VRAM signals already produced by `Fast-RUA`: normalized `robot.find` noun phrase + `robot.measure` 3D `size` (L1/L2 tolerance) + lightweight HSV color histogram over the SAM3 mask + optional 3D spatial proximity (when scene is unreset). Pair with a seeded `IDSwitchNoiseInjector` (`0%`, `10%`, `20%`) for controlled robustness sweeps.
-- **Rejected**: (B) Running an extra CLIP/SigLIP/DINOv2 re-ID encoder on GPU.
-- **Rationale**: Single-GPU local deployment (`RTX 4090/5090`) already hosts `Qwen3.8-27B + DFlash2 + SAM3`; adding another vision backbone threatens VRAM and `< 1 s` latency. HSV + 3D size distinguishes same-size differently colored objects (e.g., red vs. blue cups/blocks) in `< 1 ms` on CPU.
-- **Revisit Trigger**: Real-robot scenes contain visually textured objects with identical 3D dimensions and near-identical HSV distributions where re-ID accuracy drops below `85%`.
+#### ADR-09 (Q9): Two-Stage Multimodal Perception Matcher + Controllable `IDSwitchNoiseInjector`
+- **Decision**: Implement `perception` mode as a two-stage gated matcher backed by the shared `UnifiedEmbedder` (`ADR-12`): (1) **3D `size` geometric hard filter** (`±25%` or `±2.5 cm`) to prevent cross-scale false merges; (2) **MRL 256-dim multimodal cosine similarity** over `(SAM3 mask crop + normalized robot.find phrase)` (plus optional 3D proximity when unreset). High similarity (`>= 0.85`) resolves to an existing `canonical_entity_id` for `ActionSQL`; mid-range similarity on miss hands off directly in the same vector space to `Hybrid` sibling residual transfer. Retain `Hash + HSV` strictly as the offline CI fallback, and keep the seeded `IDSwitchNoiseInjector` (`0%`, `10%`, `20%`) for controlled robustness sweeps.
+- **Rejected**: (A) HSV-only production matcher (fragile under lighting shifts, reflections, and textured tabletop objects, risking catastrophic False Merge corruption in `ActionSQL`); (B) Splitting entity resolution (HSV) and sibling fallback (text-only RAG) into disconnected feature spaces.
+- **Rationale**: Minimum deployment hardware is locked at **dual RTX 5090 (64 GB VRAM)**, eliminating the single-GPU zero-VRAM compromise. Because `EntityResolver` is the single-point bottleneck of `ActionSQL` (`GraphGit` shows 32 ID switches drop SR from `51.7%` to `46.9%`), allocating `~1–3 GB` VRAM to a unified multimodal encoder secures both exact entity identity and visual-semantic sibling transfer within `< 50 ms` p95 latency.
+- **Revisit Trigger**: False Merge Rate exceeds `3%` on real FR3 textured scenes (raise high threshold or tighten 3D size tolerance).
 
-#### ADR-12 (Q12): Dual-Mode `TextEmbedder` Protocol
-- **Decision**: Abstract dense encoding behind a `TextEmbedder` protocol: fast deterministic character-hash embeddings for offline unit tests/CI, and a real lightweight local CPU ONNX semantic model (`all-MiniLM-L6-v2` or `BAAI/bge-small-en-v1.5`, `< 200 MB` RAM, `< 10 ms`/query) for all formal M0.5/M1 benchmarks and real-robot `Hybrid` transfer.
-- **Rejected**: (B) Mandatory ONNX model load inside every unit test; (C) Hash/BM25-only formal benchmarks (unfairly handicaps `Dense-RAG` and `Hybrid` on paraphrases like `ceramic_mug` vs. `porcelain_cup`).
-- **Rationale**: Ensures fast offline CI while making `Dense-RAG` and `Hybrid(SQL+RAG)` methodologically defensible under peer review.
-- **Revisit Trigger**: Multilingual (Chinese + English) task prompts on real FR3 require swapping to `BAAI/bge-small-zh-v1.5` or multilingual MiniLM ONNX.
+#### ADR-12 (Q12): Unified Multimodal `UnifiedEmbedder` Protocol (Dual RTX 5090 Baseline)
+- **Decision**: Replace separate `TextEmbedder` and HSV matchers with a unified `UnifiedEmbedder` protocol emitting **MRL 256-dim L2-normalized vectors** (tagged by `embed_model` and `embed_dim` in SQLite to prevent cross-model vector-space mixing):
+  - **Offline Unit Tests / CI**: Deterministic `Hash + HSV` fallback (`< 1 s`, zero model download).
+  - **Formal Benchmarks (M0.5 / M1) & Real FR3 (M2) on Dual RTX 5090 (64 GB VRAM)**: Primary **`WeMM-Embedding-Omni-0.9B`** (FP8 `~1 GB` VRAM; upgradeable to `3B` when `Fast-RUA-27B` runs FP8 with ample headroom), served via an isolated local `vLLM`/`SGLang` container or dedicated venv on `127.0.0.1:8000` to isolate its strict `transformers==5.11.0` pin; or lightweight in-process **`EmbeddingGemma 2` (440M text+image selective load, 300M audio encoder disabled)** when `Fast-RUA-27B` runs unquantized BF16 (`~54 GB` weights) with tight remaining VRAM.
+- **Rejected**: (A) Legacy `all-MiniLM-L6-v2` as formal `Dense-RAG` baseline (`0.4292` MTEB English v2 retrieval, 256-token truncation — invites strawman-baseline rejection in 2026); (B) Cloud `Gemini Embedding 2` API (`~0.8 s` RTT violates local `< 1 s` control loop); (C) `WeMM-Embedding-Omni-9B / 35B-A3B` (unnecessarily crowds `Fast-RUA-27B` KV-cache).
+- **Rationale**: Unifies entity re-ID and sibling RAG transfer into one shared multimodal space (`SAM3 crop + text`), preserves 256d MRL accuracy (`~95–98%` of full dim at `1/3` storage), and makes `Dense-RAG` a strong 2026-grade baseline.
+- **Revisit Trigger**: Main-loop + loopback multimodal encode p95 latency exceeds `50 ms` (switch to in-process `EmbeddingGemma 2` 440M or batch-async cache).
 
 ---
 
@@ -122,10 +124,10 @@ All 17 architectural decisions (`ADR-01` through `ADR-17`) settled through four 
 
 ### Group 6: Baselines, Simulation Rigor & Real-Robot Safety
 
-#### ADR-10 (Q10): 5-Backend Matrix (`IOM` Inside Ablation) & Local Simulation First
-- **Decision**: Lock the controlled comparison to `5` backends: `B0: No-Memory`, `B1: Dense-RAG`, `B2: LEXP-style` (verbal lessons), `B3: ActionSQL`, `B4: Hybrid(SQL+RAG)`, folding `IOM-style` into `ActionSQL`'s ablation suite (`ActionSQL-NoAntiStale` / `NoNegConstraints`). Prioritize local simulation (`M0.5`) and finalize the complete plan before GPU deployment.
-- **Rejected**: (B-Set1) Dropping `LEXP-style` (loses the crucial *"quantified numeric telemetry > prose lessons"* control).
-- **Rationale**: Every arm tests a distinct, non-redundant scientific hypothesis.
+#### ADR-10 (Q10): 5-Backend Matrix + 3 Ablations (`IOM`, `NoNeg`, `Embedder Sensitivity`)
+- **Decision**: Lock the controlled comparison to `5` backends (`B0: No-Memory`, `B1: Dense-RAG`, `B2: LEXP-style`, `B3: ActionSQL`, `B4: Hybrid(SQL+RAG)`) plus `3` ablations: `A1: ActionSQL-NoAntiStale` (`IOM`-equivalent), `A2: ActionSQL-NoNegConstraints`, and **`A3: Embedder Sensitivity`** (swapping `bge-small-en-v1.5 (33M)` vs. `EmbeddingGemma 2 (440M, 256d)` vs. `WeMM-Embedding-Omni-0.9B (256d)` on `Dense-RAG` and `Hybrid`). Formal `B1`/`B4` runs use the 2026-grade multimodal embedder (`ADR-12`) rather than `all-MiniLM-L6-v2`.
+- **Rejected**: (B-Set1) Dropping `LEXP-style`; (B-Set2) Evaluating only a single weak text embedder for `Dense-RAG`.
+- **Rationale**: Deconfounds embedding-model strength from relational state hygiene (testing `SAG`/`PACMI` predictions on Regime B stale-memory resistance while measuring true multimodal transfer gains on Regime C and textured ID-switch).
 - **Revisit Trigger**: M1 reveals `LEXP-style` requires an auxiliary LLM summarizer call that breaks local budget (keep offline rule/template compilation or measure its exact latency cost).
 
 #### ADR-14 (Q14): Staged M0.5 Leak-Free Local Sim → M1 Multi-Episode LIBERO
