@@ -1,0 +1,2828 @@
+[
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.997138977058668e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 71
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s20-20261225T002432"
+    },
+    "receipts": [
+      {
+        "id": 1,
+        "entity": "bbq sauce",
+        "step": 67,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0045000000000000595,
+        "dy": -0.0021000000000000046,
+        "dz": 0.0298,
+        "dyaw": -80.81
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 20,
+    "init_state": 20,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 9,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 72.6,
+    "mode": "B1",
+    "group": "C",
+    "i": 0,
+    "record": "B1C/libero_object_t3_s20-20261225T002432",
+    "latencies": [
+      2.1,
+      6.2,
+      6.78,
+      7.01,
+      7.92,
+      7.61,
+      8.36,
+      9.38,
+      9.45
+    ],
+    "usage": {
+      "prompt": 99816,
+      "completion": 866,
+      "cached": 39552,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0724
+      ],
+      "breaks": 0,
+      "checks": 8,
+      "crop": "full",
+      "encode_ms": 5.270558001939207,
+      "encoder": "bge",
+      "crop_hash": "67ecd499ca07bfc1d2a57ad6570689b600e213c131782a00570ade74534ad261",
+      "source": ""
+    },
+    "images": "c9607bced8f91b1f185345cab9251c06f9527a02211d72a7f06a2ec6da18de33"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 142,
+      "max_error": 4.999928474427873e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 69
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s21-20261225T002550"
+    },
+    "receipts": [
+      {
+        "id": 2,
+        "entity": "bbq sauce",
+        "step": 65,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0043999999999999595,
+        "dy": -0.0012999999999999956,
+        "dz": 0.028900000000000002,
+        "dyaw": -82.52
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 21,
+    "init_state": 21,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 142,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 75.5,
+    "mode": "B1",
+    "group": "C",
+    "i": 1,
+    "record": "B1C/libero_object_t3_s21-20261225T002550",
+    "latencies": [
+      7.34,
+      6.97,
+      7.8,
+      8.53,
+      9.84,
+      9.41,
+      9.42,
+      10.4
+    ],
+    "usage": {
+      "prompt": 88235,
+      "completion": 752,
+      "cached": 24720,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0929
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 5.90945799194742,
+      "encoder": "bge",
+      "crop_hash": "f858f792f2e88b3de5c9826d4e765abec967aba4b6eba886e23c61d1ec4e81ed",
+      "source": ""
+    },
+    "images": "e0173fb96c04a7b65fcd6ac5914b885a6336a0e58a76b582f0efcde87b5bcf49"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 150,
+      "max_error": 4.993937015529415e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 74
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s22-20261225T002712"
+    },
+    "receipts": [
+      {
+        "id": 3,
+        "entity": "bbq sauce",
+        "step": 70,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0040999999999999925,
+        "dy": 0.0003999999999999976,
+        "dz": 0.029500000000000005,
+        "dyaw": -83.82
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 22,
+    "init_state": 22,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 150,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 58.0,
+    "mode": "B1",
+    "group": "C",
+    "i": 2,
+    "record": "B1C/libero_object_t3_s22-20261225T002712",
+    "latencies": [
+      6.69,
+      9.52,
+      6.55,
+      7.45,
+      8.06,
+      8.28,
+      5.57
+    ],
+    "usage": {
+      "prompt": 76872,
+      "completion": 763,
+      "cached": 18128,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0967
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 5.577361007453874,
+      "encoder": "bge",
+      "crop_hash": "87e7c27d9e034a941349949dd37d60cbf37a00e23b82f2d757c5213fc29127a7",
+      "source": ""
+    },
+    "images": "ccdecf8826d18ddb10cd0c33e2857710e9a494e479f9d4686e8a1fa1c1818bd2"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 141,
+      "max_error": 4.998991750180767e-06,
+      "lifted": {
+        "tomato_sauce_1_main": 68
+      },
+      "goals": {
+        "in tomato_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t5_s23-20261225T002816"
+    },
+    "receipts": [
+      {
+        "id": 4,
+        "entity": "tomato sauce",
+        "step": 64,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0008000000000000229,
+        "dy": 0.0,
+        "dz": 0.007399999999999997,
+        "dyaw": -0.010000000000005116
+      }
+    ],
+    "task": "libero_object_t5",
+    "seed": 23,
+    "init_state": 23,
+    "instruction": "Pick the tomato sauce and place it in the basket",
+    "success": true,
+    "step": 141,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 50.6,
+    "mode": "B1",
+    "group": "C",
+    "i": 3,
+    "record": "B1C/libero_object_t5_s23-20261225T002816",
+    "latencies": [
+      5.24,
+      5.59,
+      6.02,
+      6.08,
+      6.96,
+      7.24,
+      7.65
+    ],
+    "usage": {
+      "prompt": 76386,
+      "completion": 721,
+      "cached": 24720,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0989
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 5.303914993419312,
+      "encoder": "bge",
+      "crop_hash": "3c9ab867bbb88cd555f39c0e4cdf2b2b5b5bc89f409ef0926085a3e5398402fd",
+      "source": ""
+    },
+    "images": "a32d2659a8916d46cfafb22e2df126d4872152d1a2aed17bd26501d2a87aa435"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 155,
+      "max_error": 4.994449168444111e-06,
+      "lifted": {
+        "ketchup_1_main": 63
+      },
+      "goals": {
+        "in ketchup_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t4_s24-20261225T002912"
+    },
+    "receipts": [
+      {
+        "id": 5,
+        "entity": "ketchup",
+        "step": 59,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0126,
+        "dy": -9.999999999998899e-05,
+        "dz": 0.047700000000000006,
+        "dyaw": 84.32999999999998
+      }
+    ],
+    "task": "libero_object_t4",
+    "seed": 24,
+    "init_state": 24,
+    "instruction": "Pick the ketchup and place it in the basket",
+    "success": true,
+    "step": 155,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 54.5,
+    "mode": "B1",
+    "group": "C",
+    "i": 4,
+    "record": "B1C/libero_object_t4_s24-20261225T002912",
+    "latencies": [
+      7.36,
+      8.27,
+      8.25,
+      5.75,
+      5.99,
+      6.69,
+      6.44
+    ],
+    "usage": {
+      "prompt": 75415,
+      "completion": 695,
+      "cached": 34608,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 69,
+      "lookup_ms": [
+        0.17
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 6.080729988752864,
+      "encoder": "bge",
+      "crop_hash": "2de258d7ec1ed4bdb601b266c2fc00544c9e181b4b6375bfbc4d6db838139fe8",
+      "source": "dense"
+    },
+    "images": "5306c95c35d193d5fa33fff6f46623ae09426b8532a26250967184269a051dfd"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 144,
+      "max_error": 4.998569488545712e-06,
+      "lifted": {
+        "salad_dressing_1_main": 66
+      },
+      "goals": {
+        "in salad_dressing_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t2_s25-20261225T003010"
+    },
+    "receipts": [
+      {
+        "id": 6,
+        "entity": "salad dressing",
+        "step": 62,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.009599999999999942,
+        "dy": 0.0003999999999999976,
+        "dz": 0.0436,
+        "dyaw": 85.68
+      }
+    ],
+    "task": "libero_object_t2",
+    "seed": 25,
+    "init_state": 25,
+    "instruction": "Pick the salad dressing and place it in the basket",
+    "success": true,
+    "step": 144,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 61.4,
+    "mode": "B1",
+    "group": "C",
+    "i": 5,
+    "record": "B1C/libero_object_t2_s25-20261225T003010",
+    "latencies": [
+      6.69,
+      6.91,
+      7.57,
+      7.84,
+      8.76,
+      8.23,
+      3.98,
+      5.57
+    ],
+    "usage": {
+      "prompt": 88172,
+      "completion": 742,
+      "cached": 34608,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 69,
+      "lookup_ms": [
+        0.1557
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 6.2969029968371615,
+      "encoder": "bge",
+      "crop_hash": "72fa0f451dc7818bec48aae28ce2de8b2c85e719a69b2885d63be812514e2ed8",
+      "source": "dense"
+    },
+    "images": "f23ed39bb50877e4f35a6ec646b3d3163c8e572e5d000e3dd207c59fad7afb5c"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 145,
+      "max_error": 4.995555877684854e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 71
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s20-20261225T004412"
+    },
+    "receipts": [
+      {
+        "id": 1,
+        "entity": "bbq sauce",
+        "step": 67,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": 0.0020000000000000018,
+        "dy": -0.0034000000000000002,
+        "dz": 0.028200000000000003,
+        "dyaw": -88.91000000000001
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 20,
+    "init_state": 20,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 145,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 57.5,
+    "mode": "B4",
+    "group": "C",
+    "i": 0,
+    "record": "B4C/libero_object_t3_s20-20261225T004412",
+    "latencies": [
+      6.34,
+      6.69,
+      6.95,
+      7.22,
+      7.94,
+      6.48,
+      4.3,
+      5.72
+    ],
+    "usage": {
+      "prompt": 86747,
+      "completion": 798,
+      "cached": 39552,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.1646
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 6.3912900077411905,
+      "encoder": "bge",
+      "crop_hash": "67ecd499ca07bfc1d2a57ad6570689b600e213c131782a00570ade74534ad261",
+      "source": ""
+    },
+    "images": "c9607bced8f91b1f185345cab9251c06f9527a02211d72a7f06a2ec6da18de33"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 144,
+      "max_error": 4.996643066412787e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 69
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s21-20261225T004515"
+    },
+    "receipts": [
+      {
+        "id": 2,
+        "entity": "bbq sauce",
+        "step": 65,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0007999999999999119,
+        "dy": 0.0,
+        "dz": 0.024,
+        "dyaw": -82.22
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 21,
+    "init_state": 21,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 144,
+    "step_limit": 280,
+    "turns": 6,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 26.2,
+    "mode": "B4",
+    "group": "C",
+    "i": 1,
+    "record": "B4C/libero_object_t3_s21-20261225T004515",
+    "latencies": [
+      2.6,
+      5.91,
+      4.53,
+      4.64,
+      1.48,
+      1.5
+    ],
+    "usage": {
+      "prompt": 62830,
+      "completion": 566,
+      "cached": 32960,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0936
+      ],
+      "breaks": 0,
+      "checks": 5,
+      "crop": "full",
+      "encode_ms": 7.6871420023962855,
+      "encoder": "bge",
+      "crop_hash": "f858f792f2e88b3de5c9826d4e765abec967aba4b6eba886e23c61d1ec4e81ed",
+      "source": ""
+    },
+    "images": "e0173fb96c04a7b65fcd6ac5914b885a6336a0e58a76b582f0efcde87b5bcf49"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 148,
+      "max_error": 4.99871864914896e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 72
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s22-20261225T004544"
+    },
+    "receipts": [
+      {
+        "id": 3,
+        "entity": "bbq sauce",
+        "step": 68,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0018000000000000238,
+        "dy": -0.0002999999999999947,
+        "dz": 0.0274,
+        "dyaw": -88.61
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 22,
+    "init_state": 22,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 148,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 20.9,
+    "mode": "B4",
+    "group": "C",
+    "i": 2,
+    "record": "B4C/libero_object_t3_s22-20261225T004544",
+    "latencies": [
+      1.72,
+      1.79,
+      2.88,
+      2.16,
+      1.36,
+      0.61,
+      2.17,
+      2.59
+    ],
+    "usage": {
+      "prompt": 87791,
+      "completion": 759,
+      "cached": 57680,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0946
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 6.405769003322348,
+      "encoder": "bge",
+      "crop_hash": "87e7c27d9e034a941349949dd37d60cbf37a00e23b82f2d757c5213fc29127a7",
+      "source": ""
+    },
+    "images": "ccdecf8826d18ddb10cd0c33e2857710e9a494e479f9d4686e8a1fa1c1818bd2"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.997215270918787e-06,
+      "lifted": {
+        "tomato_sauce_1_main": 71
+      },
+      "goals": {
+        "in tomato_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t5_s23-20261225T004608"
+    },
+    "receipts": [
+      {
+        "id": 4,
+        "entity": "tomato sauce",
+        "step": 67,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0008000000000000229,
+        "dy": 0.0,
+        "dz": 0.0058000000000000065,
+        "dyaw": -0.010000000000005116
+      }
+    ],
+    "task": "libero_object_t5",
+    "seed": 23,
+    "init_state": 23,
+    "instruction": "Pick the tomato sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 22.7,
+    "mode": "B4",
+    "group": "C",
+    "i": 3,
+    "record": "B4C/libero_object_t5_s23-20261225T004608",
+    "latencies": [
+      2.87,
+      1.23,
+      2.28,
+      2.31,
+      2.29,
+      3.0,
+      2.8
+    ],
+    "usage": {
+      "prompt": 75978,
+      "completion": 637,
+      "cached": 52736,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0818
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 6.166227991343476,
+      "encoder": "bge",
+      "crop_hash": "3c9ab867bbb88cd555f39c0e4cdf2b2b5b5bc89f409ef0926085a3e5398402fd",
+      "source": ""
+    },
+    "images": "a32d2659a8916d46cfafb22e2df126d4872152d1a2aed17bd26501d2a87aa435"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 151,
+      "max_error": 4.9980640411395605e-06,
+      "lifted": {
+        "ketchup_1_main": 61
+      },
+      "goals": {
+        "in ketchup_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t4_s24-20261225T004631"
+    },
+    "receipts": [
+      {
+        "id": 5,
+        "entity": "ketchup",
+        "step": 57,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0005999999999999894,
+        "dy": 0.0005000000000000004,
+        "dz": -0.0005000000000000004,
+        "dyaw": 0.030000000000001137
+      }
+    ],
+    "task": "libero_object_t4",
+    "seed": 24,
+    "init_state": 24,
+    "instruction": "Pick the ketchup and place it in the basket",
+    "success": true,
+    "step": 151,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 19.9,
+    "mode": "B4",
+    "group": "C",
+    "i": 4,
+    "record": "B4C/libero_object_t4_s24-20261225T004631",
+    "latencies": [
+      1.59,
+      1.22,
+      1.16,
+      2.84,
+      2.33,
+      2.37,
+      2.45
+    ],
+    "usage": {
+      "prompt": 77610,
+      "completion": 727,
+      "cached": 54384,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 71,
+      "lookup_ms": [
+        0.1438
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 6.742996993125416,
+      "encoder": "bge",
+      "crop_hash": "2de258d7ec1ed4bdb601b266c2fc00544c9e181b4b6375bfbc4d6db838139fe8",
+      "source": "sibling"
+    },
+    "images": "5306c95c35d193d5fa33fff6f46623ae09426b8532a26250967184269a051dfd"
+  },
+  {
+    "model": "bge",
+    "replay": {
+      "success": true,
+      "step": 144,
+      "max_error": 4.993159770969036e-06,
+      "lifted": {
+        "salad_dressing_1_main": 66
+      },
+      "goals": {
+        "in salad_dressing_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t2_s25-20261225T004654"
+    },
+    "receipts": [
+      {
+        "id": 6,
+        "entity": "salad dressing",
+        "step": 62,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0036999999999999256,
+        "dy": 0.00010000000000000286,
+        "dz": -0.007800000000000001,
+        "dyaw": -0.030000000000001137
+      }
+    ],
+    "task": "libero_object_t2",
+    "seed": 25,
+    "init_state": 25,
+    "instruction": "Pick the salad dressing and place it in the basket",
+    "success": true,
+    "step": 144,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 23.4,
+    "mode": "B4",
+    "group": "C",
+    "i": 5,
+    "record": "B4C/libero_object_t2_s25-20261225T004654",
+    "latencies": [
+      2.52,
+      1.07,
+      1.36,
+      1.81,
+      2.85,
+      2.61,
+      2.51,
+      2.86
+    ],
+    "usage": {
+      "prompt": 88587,
+      "completion": 757,
+      "cached": 56032,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 71,
+      "lookup_ms": [
+        0.1349
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 6.381942992447875,
+      "encoder": "bge",
+      "crop_hash": "72fa0f451dc7818bec48aae28ce2de8b2c85e719a69b2885d63be812514e2ed8",
+      "source": "sibling"
+    },
+    "images": "f23ed39bb50877e4f35a6ec646b3d3163c8e572e5d000e3dd207c59fad7afb5c"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.9941356480122726e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 70
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s20-20261225T004732"
+    },
+    "receipts": [
+      {
+        "id": 1,
+        "entity": "bbq sauce",
+        "step": 66,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0035000000000000586,
+        "dy": -0.0011000000000000038,
+        "dz": 0.0288,
+        "dyaw": -80.82
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 20,
+    "init_state": 20,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 23.1,
+    "mode": "B1",
+    "group": "C",
+    "i": 0,
+    "record": "B1C/libero_object_t3_s20-20261225T004732",
+    "latencies": [
+      2.06,
+      2.87,
+      2.58,
+      1.54,
+      3.25,
+      2.25,
+      1.65
+    ],
+    "usage": {
+      "prompt": 73079,
+      "completion": 647,
+      "cached": 51088,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0974
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 425.37768800684717,
+      "encoder": "gemma",
+      "crop_hash": "67ecd499ca07bfc1d2a57ad6570689b600e213c131782a00570ade74534ad261",
+      "source": ""
+    },
+    "images": "c9607bced8f91b1f185345cab9251c06f9527a02211d72a7f06a2ec6da18de33"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.99979496002001e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 70
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s21-20261225T004758"
+    },
+    "receipts": [
+      {
+        "id": 2,
+        "entity": "bbq sauce",
+        "step": 66,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0009000000000000119,
+        "dy": 0.00010000000000000286,
+        "dz": 0.026500000000000003,
+        "dyaw": -89.01
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 21,
+    "init_state": 21,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 20.7,
+    "mode": "B1",
+    "group": "C",
+    "i": 1,
+    "record": "B1C/libero_object_t3_s21-20261225T004758",
+    "latencies": [
+      1.85,
+      2.04,
+      2.89,
+      2.66,
+      1.39,
+      2.12,
+      1.98
+    ],
+    "usage": {
+      "prompt": 76829,
+      "completion": 704,
+      "cached": 54384,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0898
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 46.349476993782446,
+      "encoder": "gemma",
+      "crop_hash": "f858f792f2e88b3de5c9826d4e765abec967aba4b6eba886e23c61d1ec4e81ed",
+      "source": ""
+    },
+    "images": "e0173fb96c04a7b65fcd6ac5914b885a6336a0e58a76b582f0efcde87b5bcf49"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 148,
+      "max_error": 4.997642040246997e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 72
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s22-20261225T004819"
+    },
+    "receipts": [
+      {
+        "id": 3,
+        "entity": "bbq sauce",
+        "step": 68,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.006000000000000005,
+        "dy": 0.00020000000000000573,
+        "dz": 0.026999999999999996,
+        "dyaw": -81.02
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 22,
+    "init_state": 22,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 148,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 22.8,
+    "mode": "B1",
+    "group": "C",
+    "i": 2,
+    "record": "B1C/libero_object_t3_s22-20261225T004819",
+    "latencies": [
+      2.28,
+      2.45,
+      2.76,
+      2.5,
+      1.3,
+      0.63,
+      2.01,
+      2.95
+    ],
+    "usage": {
+      "prompt": 87097,
+      "completion": 719,
+      "cached": 62624,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.1081
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 44.21174699382391,
+      "encoder": "gemma",
+      "crop_hash": "87e7c27d9e034a941349949dd37d60cbf37a00e23b82f2d757c5213fc29127a7",
+      "source": ""
+    },
+    "images": "ccdecf8826d18ddb10cd0c33e2857710e9a494e479f9d4686e8a1fa1c1818bd2"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 149,
+      "max_error": 4.994853958487609e-06,
+      "lifted": {
+        "tomato_sauce_1_main": 72
+      },
+      "goals": {
+        "in tomato_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t5_s23-20261225T004845"
+    },
+    "receipts": [
+      {
+        "id": 4,
+        "entity": "tomato sauce",
+        "step": 68,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0007000000000000339,
+        "dy": 0.0,
+        "dz": 0.002599999999999998,
+        "dyaw": -0.010000000000005116
+      }
+    ],
+    "task": "libero_object_t5",
+    "seed": 23,
+    "init_state": 23,
+    "instruction": "Pick the tomato sauce and place it in the basket",
+    "success": true,
+    "step": 149,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 22.3,
+    "mode": "B1",
+    "group": "C",
+    "i": 3,
+    "record": "B1C/libero_object_t5_s23-20261225T004845",
+    "latencies": [
+      2.57,
+      3.05,
+      2.83,
+      2.55,
+      1.1,
+      1.96,
+      2.38
+    ],
+    "usage": {
+      "prompt": 76855,
+      "completion": 711,
+      "cached": 49440,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0985
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 45.24249100359157,
+      "encoder": "gemma",
+      "crop_hash": "3c9ab867bbb88cd555f39c0e4cdf2b2b5b5bc89f409ef0926085a3e5398402fd",
+      "source": ""
+    },
+    "images": "a32d2659a8916d46cfafb22e2df126d4872152d1a2aed17bd26501d2a87aa435"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 152,
+      "max_error": 4.997030120866838e-06,
+      "lifted": {
+        "ketchup_1_main": 61
+      },
+      "goals": {
+        "in ketchup_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t4_s24-20261225T004910"
+    },
+    "receipts": [
+      {
+        "id": 5,
+        "entity": "ketchup",
+        "step": 57,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0015999999999999903,
+        "dy": 0.0005000000000000004,
+        "dz": -0.004500000000000004,
+        "dyaw": 0.030000000000001137
+      }
+    ],
+    "task": "libero_object_t4",
+    "seed": 24,
+    "init_state": 24,
+    "instruction": "Pick the ketchup and place it in the basket",
+    "success": true,
+    "step": 152,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 26.3,
+    "mode": "B1",
+    "group": "C",
+    "i": 4,
+    "record": "B1C/libero_object_t4_s24-20261225T004910",
+    "latencies": [
+      3.02,
+      3.02,
+      2.29,
+      4.43,
+      4.14,
+      1.6,
+      1.93
+    ],
+    "usage": {
+      "prompt": 76703,
+      "completion": 768,
+      "cached": 47792,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 69,
+      "lookup_ms": [
+        0.1463
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 46.144391992129385,
+      "encoder": "gemma",
+      "crop_hash": "2de258d7ec1ed4bdb601b266c2fc00544c9e181b4b6375bfbc4d6db838139fe8",
+      "source": "dense"
+    },
+    "images": "5306c95c35d193d5fa33fff6f46623ae09426b8532a26250967184269a051dfd"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 149,
+      "max_error": 4.994003772740285e-06,
+      "lifted": {
+        "salad_dressing_1_main": 72
+      },
+      "goals": {
+        "in salad_dressing_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t2_s25-20261225T004939"
+    },
+    "receipts": [
+      {
+        "id": 6,
+        "entity": "salad dressing",
+        "step": 68,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0030999999999999917,
+        "dy": 0.000899999999999998,
+        "dz": -0.0087,
+        "dyaw": -0.030000000000001137
+      }
+    ],
+    "task": "libero_object_t2",
+    "seed": 25,
+    "init_state": 25,
+    "instruction": "Pick the salad dressing and place it in the basket",
+    "success": true,
+    "step": 149,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 28.4,
+    "mode": "B1",
+    "group": "C",
+    "i": 5,
+    "record": "B1C/libero_object_t2_s25-20261225T004939",
+    "latencies": [
+      2.63,
+      2.81,
+      2.74,
+      3.67,
+      5.19,
+      1.16,
+      1.63,
+      2.71
+    ],
+    "usage": {
+      "prompt": 86651,
+      "completion": 819,
+      "cached": 51088,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 98,
+      "lookup_ms": [
+        0.1532
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 42.988014000002295,
+      "encoder": "gemma",
+      "crop_hash": "72fa0f451dc7818bec48aae28ce2de8b2c85e719a69b2885d63be812514e2ed8",
+      "source": "dense"
+    },
+    "images": "f23ed39bb50877e4f35a6ec646b3d3163c8e572e5d000e3dd207c59fad7afb5c"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.998741149897512e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 70
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s20-20261225T003132"
+    },
+    "receipts": [
+      {
+        "id": 1,
+        "entity": "bbq sauce",
+        "step": 66,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0045000000000000595,
+        "dy": -0.0011000000000000038,
+        "dz": 0.0278,
+        "dyaw": -80.72
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 20,
+    "init_state": 20,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 54.4,
+    "mode": "B4",
+    "group": "C",
+    "i": 0,
+    "record": "B4C/libero_object_t3_s20-20261225T003132",
+    "latencies": [
+      5.66,
+      6.67,
+      4.63,
+      5.1,
+      5.73,
+      4.87,
+      6.61,
+      6.9
+    ],
+    "usage": {
+      "prompt": 86166,
+      "completion": 810,
+      "cached": 39552,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.173
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 1118.5496589896502,
+      "encoder": "gemma",
+      "crop_hash": "67ecd499ca07bfc1d2a57ad6570689b600e213c131782a00570ade74534ad261",
+      "source": ""
+    },
+    "images": "c9607bced8f91b1f185345cab9251c06f9527a02211d72a7f06a2ec6da18de33"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 142,
+      "max_error": 4.99593496322559e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 69
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s21-20261225T003229"
+    },
+    "receipts": [
+      {
+        "id": 2,
+        "entity": "bbq sauce",
+        "step": 65,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0013999999999999568,
+        "dy": -0.0013999999999999985,
+        "dz": 0.027000000000000003,
+        "dyaw": -82.52
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 21,
+    "init_state": 21,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 142,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 64.9,
+    "mode": "B4",
+    "group": "C",
+    "i": 1,
+    "record": "B4C/libero_object_t3_s21-20261225T003229",
+    "latencies": [
+      5.62,
+      7.13,
+      7.08,
+      7.39,
+      8.58,
+      8.55,
+      7.34,
+      7.44
+    ],
+    "usage": {
+      "prompt": 88277,
+      "completion": 755,
+      "cached": 19776,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0964
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 52.08069900982082,
+      "encoder": "gemma",
+      "crop_hash": "f858f792f2e88b3de5c9826d4e765abec967aba4b6eba886e23c61d1ec4e81ed",
+      "source": ""
+    },
+    "images": "e0173fb96c04a7b65fcd6ac5914b885a6336a0e58a76b582f0efcde87b5bcf49"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 148,
+      "max_error": 4.997667931020246e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 72
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s22-20261225T003340"
+    },
+    "receipts": [
+      {
+        "id": 3,
+        "entity": "bbq sauce",
+        "step": 68,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0040000000000000036,
+        "dy": -0.002699999999999994,
+        "dz": 0.027200000000000002,
+        "dyaw": -82.42
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 22,
+    "init_state": 22,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 148,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 72.3,
+    "mode": "B4",
+    "group": "C",
+    "i": 2,
+    "record": "B4C/libero_object_t3_s22-20261225T003340",
+    "latencies": [
+      6.45,
+      8.22,
+      8.38,
+      8.27,
+      9.36,
+      10.32,
+      9.29,
+      6.21
+    ],
+    "usage": {
+      "prompt": 86136,
+      "completion": 741,
+      "cached": 39552,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0949
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 46.22860699601006,
+      "encoder": "gemma",
+      "crop_hash": "87e7c27d9e034a941349949dd37d60cbf37a00e23b82f2d757c5213fc29127a7",
+      "source": ""
+    },
+    "images": "ccdecf8826d18ddb10cd0c33e2857710e9a494e479f9d4686e8a1fa1c1818bd2"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 145,
+      "max_error": 4.997233543545037e-06,
+      "lifted": {
+        "tomato_sauce_1_main": 71
+      },
+      "goals": {
+        "in tomato_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t5_s23-20261225T003501"
+    },
+    "receipts": [
+      {
+        "id": 4,
+        "entity": "tomato sauce",
+        "step": 67,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0008000000000000229,
+        "dy": 0.0,
+        "dz": 0.0058000000000000065,
+        "dyaw": -0.010000000000005116
+      }
+    ],
+    "task": "libero_object_t5",
+    "seed": 23,
+    "init_state": 23,
+    "instruction": "Pick the tomato sauce and place it in the basket",
+    "success": true,
+    "step": 145,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 57.6,
+    "mode": "B4",
+    "group": "C",
+    "i": 3,
+    "record": "B4C/libero_object_t5_s23-20261225T003501",
+    "latencies": [
+      6.8,
+      7.02,
+      7.4,
+      8.2,
+      8.77,
+      8.78,
+      4.93
+    ],
+    "usage": {
+      "prompt": 76080,
+      "completion": 661,
+      "cached": 4944,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0784
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 43.51117499754764,
+      "encoder": "gemma",
+      "crop_hash": "3c9ab867bbb88cd555f39c0e4cdf2b2b5b5bc89f409ef0926085a3e5398402fd",
+      "source": ""
+    },
+    "images": "a32d2659a8916d46cfafb22e2df126d4872152d1a2aed17bd26501d2a87aa435"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 153,
+      "max_error": 4.9941614270209746e-06,
+      "lifted": {
+        "ketchup_1_main": 63
+      },
+      "goals": {
+        "in ketchup_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t4_s24-20261225T003601"
+    },
+    "receipts": [
+      {
+        "id": 5,
+        "entity": "ketchup",
+        "step": 59,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0038000000000000256,
+        "dy": -0.0012000000000000066,
+        "dz": 0.0005999999999999894,
+        "dyaw": 0.01999999999999602
+      }
+    ],
+    "task": "libero_object_t4",
+    "seed": 24,
+    "init_state": 24,
+    "instruction": "Pick the ketchup and place it in the basket",
+    "success": true,
+    "step": 153,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 50.4,
+    "mode": "B4",
+    "group": "C",
+    "i": 4,
+    "record": "B4C/libero_object_t4_s24-20261225T003601",
+    "latencies": [
+      4.36,
+      5.79,
+      5.95,
+      6.61,
+      6.48,
+      7.48,
+      7.51
+    ],
+    "usage": {
+      "prompt": 81808,
+      "completion": 734,
+      "cached": 34608,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 71,
+      "lookup_ms": [
+        0.1465
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 90.93135100556538,
+      "encoder": "gemma",
+      "crop_hash": "2de258d7ec1ed4bdb601b266c2fc00544c9e181b4b6375bfbc4d6db838139fe8",
+      "source": "sibling"
+    },
+    "images": "5306c95c35d193d5fa33fff6f46623ae09426b8532a26250967184269a051dfd"
+  },
+  {
+    "model": "gemma",
+    "replay": {
+      "success": true,
+      "step": 142,
+      "max_error": 4.999542236316934e-06,
+      "lifted": {
+        "salad_dressing_1_main": 66
+      },
+      "goals": {
+        "in salad_dressing_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t2_s25-20261225T003658"
+    },
+    "receipts": [
+      {
+        "id": 6,
+        "entity": "salad dressing",
+        "step": 62,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.012800000000000034,
+        "dy": 0.0005000000000000004,
+        "dz": 0.0435,
+        "dyaw": 85.76999999999998
+      }
+    ],
+    "task": "libero_object_t2",
+    "seed": 25,
+    "init_state": 25,
+    "instruction": "Pick the salad dressing and place it in the basket",
+    "success": true,
+    "step": 142,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 55.4,
+    "mode": "B4",
+    "group": "C",
+    "i": 5,
+    "record": "B4C/libero_object_t2_s25-20261225T003658",
+    "latencies": [
+      6.47,
+      7.37,
+      5.24,
+      5.4,
+      6.48,
+      5.54,
+      6.24,
+      6.76
+    ],
+    "usage": {
+      "prompt": 88125,
+      "completion": 751,
+      "cached": 39552,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 71,
+      "lookup_ms": [
+        0.1559
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 43.18109399173409,
+      "encoder": "gemma",
+      "crop_hash": "72fa0f451dc7818bec48aae28ce2de8b2c85e719a69b2885d63be812514e2ed8",
+      "source": "sibling"
+    },
+    "images": "f23ed39bb50877e4f35a6ec646b3d3163c8e572e5d000e3dd207c59fad7afb5c"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 152,
+      "max_error": 4.99386787417011e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 71
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s20-20261225T003811"
+    },
+    "receipts": [
+      {
+        "id": 1,
+        "entity": "bbq sauce",
+        "step": 67,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0045000000000000595,
+        "dy": -0.00010000000000000286,
+        "dz": 0.0298,
+        "dyaw": -81.11999999999999
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 20,
+    "init_state": 20,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 152,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 52.8,
+    "mode": "B1",
+    "group": "C",
+    "i": 0,
+    "record": "B1C/libero_object_t3_s20-20261225T003811",
+    "latencies": [
+      5.24,
+      6.88,
+      4.44,
+      5.36,
+      6.48,
+      4.27,
+      5.82,
+      2.33
+    ],
+    "usage": {
+      "prompt": 85893,
+      "completion": 754,
+      "cached": 39552,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.1099
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 1212.5888190057594,
+      "encoder": "wemm",
+      "crop_hash": "67ecd499ca07bfc1d2a57ad6570689b600e213c131782a00570ade74534ad261",
+      "source": ""
+    },
+    "images": "c9607bced8f91b1f185345cab9251c06f9527a02211d72a7f06a2ec6da18de33"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 143,
+      "max_error": 4.992599487330107e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 69
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s21-20261225T003910"
+    },
+    "receipts": [
+      {
+        "id": 2,
+        "entity": "bbq sauce",
+        "step": 65,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.00539999999999996,
+        "dy": -0.0012999999999999956,
+        "dz": 0.026799999999999997,
+        "dyaw": -82.11999999999999
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 21,
+    "init_state": 21,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 143,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 45.2,
+    "mode": "B1",
+    "group": "C",
+    "i": 1,
+    "record": "B1C/libero_object_t3_s21-20261225T003910",
+    "latencies": [
+      2.26,
+      3.9,
+      5.37,
+      4.24,
+      6.01,
+      5.35,
+      5.95,
+      6.13
+    ],
+    "usage": {
+      "prompt": 87538,
+      "completion": 760,
+      "cached": 29664,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0849
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 246.20199500350282,
+      "encoder": "wemm",
+      "crop_hash": "f858f792f2e88b3de5c9826d4e765abec967aba4b6eba886e23c61d1ec4e81ed",
+      "source": ""
+    },
+    "images": "e0173fb96c04a7b65fcd6ac5914b885a6336a0e58a76b582f0efcde87b5bcf49"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.990903139115432e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 68
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t3_s22-20261225T003958"
+    },
+    "receipts": [
+      {
+        "id": 3,
+        "entity": "bbq sauce",
+        "step": 64,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0042999999999999705,
+        "dy": -0.0023999999999999994,
+        "dz": 0.0284,
+        "dyaw": -84.82
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 22,
+    "init_state": 22,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 58.5,
+    "mode": "B1",
+    "group": "C",
+    "i": 2,
+    "record": "B1C/libero_object_t3_s22-20261225T003958",
+    "latencies": [
+      4.56,
+      6.78,
+      6.74,
+      6.66,
+      6.13,
+      6.53,
+      7.35,
+      8.04
+    ],
+    "usage": {
+      "prompt": 84481,
+      "completion": 732,
+      "cached": 19776,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0935
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 146.5990349970525,
+      "encoder": "wemm",
+      "crop_hash": "87e7c27d9e034a941349949dd37d60cbf37a00e23b82f2d757c5213fc29127a7",
+      "source": ""
+    },
+    "images": "ccdecf8826d18ddb10cd0c33e2857710e9a494e479f9d4686e8a1fa1c1818bd2"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.991531372011693e-06,
+      "lifted": {
+        "tomato_sauce_1_main": 71
+      },
+      "goals": {
+        "in tomato_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t5_s23-20261225T004102"
+    },
+    "receipts": [
+      {
+        "id": 4,
+        "entity": "tomato sauce",
+        "step": 67,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0007000000000000339,
+        "dy": 0.0,
+        "dz": 0.011300000000000004,
+        "dyaw": -0.010000000000005116
+      }
+    ],
+    "task": "libero_object_t5",
+    "seed": 23,
+    "init_state": 23,
+    "instruction": "Pick the tomato sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 71.0,
+    "mode": "B1",
+    "group": "C",
+    "i": 3,
+    "record": "B1C/libero_object_t5_s23-20261225T004102",
+    "latencies": [
+      5.24,
+      9.66,
+      9.67,
+      9.27,
+      9.85,
+      10.22,
+      11.32
+    ],
+    "usage": {
+      "prompt": 75855,
+      "completion": 727,
+      "cached": 34608,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 41,
+      "lookup_ms": [
+        0.1016
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 140.13058599084616,
+      "encoder": "wemm",
+      "crop_hash": "3c9ab867bbb88cd555f39c0e4cdf2b2b5b5bc89f409ef0926085a3e5398402fd",
+      "source": ""
+    },
+    "images": "a32d2659a8916d46cfafb22e2df126d4872152d1a2aed17bd26501d2a87aa435"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 156,
+      "max_error": 4.986038208087962e-06,
+      "lifted": {
+        "ketchup_1_main": 63
+      },
+      "goals": {
+        "in ketchup_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t4_s24-20261225T004219"
+    },
+    "receipts": [
+      {
+        "id": 5,
+        "entity": "ketchup",
+        "step": 59,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0015000000000000013,
+        "dy": 0.00020000000000000573,
+        "dz": 0.0010999999999999899,
+        "dyaw": 0.030000000000001137
+      }
+    ],
+    "task": "libero_object_t4",
+    "seed": 24,
+    "init_state": 24,
+    "instruction": "Pick the ketchup and place it in the basket",
+    "success": true,
+    "step": 156,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 54.5,
+    "mode": "B1",
+    "group": "C",
+    "i": 4,
+    "record": "B1C/libero_object_t4_s24-20261225T004219",
+    "latencies": [
+      6.8,
+      7.45,
+      7.67,
+      8.72,
+      8.02,
+      5.08,
+      5.06
+    ],
+    "usage": {
+      "prompt": 76332,
+      "completion": 767,
+      "cached": 34608,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 70,
+      "lookup_ms": [
+        0.1532
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 135.37704899499658,
+      "encoder": "wemm",
+      "crop_hash": "2de258d7ec1ed4bdb601b266c2fc00544c9e181b4b6375bfbc4d6db838139fe8",
+      "source": "dense"
+    },
+    "images": "5306c95c35d193d5fa33fff6f46623ae09426b8532a26250967184269a051dfd"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 144,
+      "max_error": 4.997364282610661e-06,
+      "lifted": {
+        "salad_dressing_1_main": 66
+      },
+      "goals": {
+        "in salad_dressing_1 basket_1_contain_region": true
+      },
+      "record": "B1C/libero_object_t2_s25-20261225T004320"
+    },
+    "receipts": [
+      {
+        "id": 6,
+        "entity": "salad dressing",
+        "step": 62,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.014699999999999935,
+        "dy": 0.0005000000000000004,
+        "dz": 0.04139999999999999,
+        "dyaw": 85.87
+      }
+    ],
+    "task": "libero_object_t2",
+    "seed": 25,
+    "init_state": 25,
+    "instruction": "Pick the salad dressing and place it in the basket",
+    "success": true,
+    "step": 144,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 37.1,
+    "mode": "B1",
+    "group": "C",
+    "i": 5,
+    "record": "B1C/libero_object_t2_s25-20261225T004320",
+    "latencies": [
+      2.74,
+      2.32,
+      2.99,
+      2.66,
+      5.15,
+      4.4,
+      5.31,
+      5.62
+    ],
+    "usage": {
+      "prompt": 88122,
+      "completion": 843,
+      "cached": 39552,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 99,
+      "lookup_ms": [
+        0.143
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 133.70117399608716,
+      "encoder": "wemm",
+      "crop_hash": "72fa0f451dc7818bec48aae28ce2de8b2c85e719a69b2885d63be812514e2ed8",
+      "source": "dense"
+    },
+    "images": "f23ed39bb50877e4f35a6ec646b3d3163c8e572e5d000e3dd207c59fad7afb5c"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.9941356480122726e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 70
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s20-20261225T005023"
+    },
+    "receipts": [
+      {
+        "id": 1,
+        "entity": "bbq sauce",
+        "step": 66,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0035000000000000586,
+        "dy": -0.0011000000000000038,
+        "dz": 0.0288,
+        "dyaw": -80.82
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 20,
+    "init_state": 20,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 28.9,
+    "mode": "B4",
+    "group": "C",
+    "i": 0,
+    "record": "B4C/libero_object_t3_s20-20261225T005023",
+    "latencies": [
+      2.6,
+      2.95,
+      2.7,
+      2.54,
+      2.91,
+      1.98,
+      1.58
+    ],
+    "usage": {
+      "prompt": 73079,
+      "completion": 647,
+      "cached": 51088,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.1705
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 1057.8572810045443,
+      "encoder": "wemm",
+      "crop_hash": "67ecd499ca07bfc1d2a57ad6570689b600e213c131782a00570ade74534ad261",
+      "source": ""
+    },
+    "images": "c9607bced8f91b1f185345cab9251c06f9527a02211d72a7f06a2ec6da18de33"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 146,
+      "max_error": 4.99979496002001e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 71
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s21-20261225T005055"
+    },
+    "receipts": [
+      {
+        "id": 2,
+        "entity": "bbq sauce",
+        "step": 67,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0008000000000000229,
+        "dy": 0.0,
+        "dz": 0.0215,
+        "dyaw": -89.01
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 21,
+    "init_state": 21,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 146,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 24.3,
+    "mode": "B4",
+    "group": "C",
+    "i": 1,
+    "record": "B4C/libero_object_t3_s21-20261225T005055",
+    "latencies": [
+      2.22,
+      3.23,
+      2.84,
+      2.37,
+      1.7,
+      2.87,
+      3.06
+    ],
+    "usage": {
+      "prompt": 76258,
+      "completion": 653,
+      "cached": 54384,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0958
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 161.83806299522985,
+      "encoder": "wemm",
+      "crop_hash": "f858f792f2e88b3de5c9826d4e765abec967aba4b6eba886e23c61d1ec4e81ed",
+      "source": ""
+    },
+    "images": "e0173fb96c04a7b65fcd6ac5914b885a6336a0e58a76b582f0efcde87b5bcf49"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 149,
+      "max_error": 4.991062823682976e-06,
+      "lifted": {
+        "bbq_sauce_1_main": 72
+      },
+      "goals": {
+        "in bbq_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t3_s22-20261225T005122"
+    },
+    "receipts": [
+      {
+        "id": 3,
+        "entity": "bbq sauce",
+        "step": 68,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0049000000000000155,
+        "dy": -0.00019999999999999185,
+        "dz": 0.0313,
+        "dyaw": -87.72
+      }
+    ],
+    "task": "libero_object_t3",
+    "seed": 22,
+    "init_state": 22,
+    "instruction": "Pick the bbq sauce and place it in the basket",
+    "success": true,
+    "step": 149,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 25.0,
+    "mode": "B4",
+    "group": "C",
+    "i": 2,
+    "record": "B4C/libero_object_t3_s22-20261225T005122",
+    "latencies": [
+      2.37,
+      2.69,
+      3.2,
+      2.27,
+      1.48,
+      1.7,
+      1.78,
+      3.51
+    ],
+    "usage": {
+      "prompt": 87169,
+      "completion": 769,
+      "cached": 59328,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 0,
+      "tokens": 41,
+      "lookup_ms": [
+        0.0926
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 145.36118900286965,
+      "encoder": "wemm",
+      "crop_hash": "87e7c27d9e034a941349949dd37d60cbf37a00e23b82f2d757c5213fc29127a7",
+      "source": ""
+    },
+    "images": "ccdecf8826d18ddb10cd0c33e2857710e9a494e479f9d4686e8a1fa1c1818bd2"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 145,
+      "max_error": 4.9972343444393275e-06,
+      "lifted": {
+        "tomato_sauce_1_main": 70
+      },
+      "goals": {
+        "in tomato_sauce_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t5_s23-20261225T005147"
+    },
+    "receipts": [
+      {
+        "id": 4,
+        "entity": "tomato sauce",
+        "step": 66,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0009000000000000119,
+        "dy": 0.00019999999999999185,
+        "dz": 0.004200000000000002,
+        "dyaw": -0.010000000000005116
+      }
+    ],
+    "task": "libero_object_t5",
+    "seed": 23,
+    "init_state": 23,
+    "instruction": "Pick the tomato sauce and place it in the basket",
+    "success": true,
+    "step": 145,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 37.4,
+    "mode": "B4",
+    "group": "C",
+    "i": 3,
+    "record": "B4C/libero_object_t5_s23-20261225T005147",
+    "latencies": [
+      3.74,
+      4.44,
+      3.93,
+      4.53,
+      4.89,
+      4.91,
+      5.04
+    ],
+    "usage": {
+      "prompt": 76088,
+      "completion": 698,
+      "cached": 29664,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 0,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 41,
+      "lookup_ms": [
+        0.082
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 144.31449999392498,
+      "encoder": "wemm",
+      "crop_hash": "3c9ab867bbb88cd555f39c0e4cdf2b2b5b5bc89f409ef0926085a3e5398402fd",
+      "source": ""
+    },
+    "images": "a32d2659a8916d46cfafb22e2df126d4872152d1a2aed17bd26501d2a87aa435"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 153,
+      "max_error": 4.998130798350431e-06,
+      "lifted": {
+        "ketchup_1_main": 62
+      },
+      "goals": {
+        "in ketchup_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t4_s24-20261225T005228"
+    },
+    "receipts": [
+      {
+        "id": 5,
+        "entity": "ketchup",
+        "step": 58,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0017000000000000348,
+        "dy": 0.0015999999999999903,
+        "dz": -0.0025000000000000022,
+        "dyaw": 0.030000000000001137
+      }
+    ],
+    "task": "libero_object_t4",
+    "seed": 24,
+    "init_state": 24,
+    "instruction": "Pick the ketchup and place it in the basket",
+    "success": true,
+    "step": 153,
+    "step_limit": 280,
+    "turns": 7,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 26.6,
+    "mode": "B4",
+    "group": "C",
+    "i": 4,
+    "record": "B4C/libero_object_t4_s24-20261225T005228",
+    "latencies": [
+      4.55,
+      5.13,
+      2.37,
+      2.02,
+      1.87,
+      2.2,
+      2.57
+    ],
+    "usage": {
+      "prompt": 76547,
+      "completion": 710,
+      "cached": 52736,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 71,
+      "lookup_ms": [
+        0.1435
+      ],
+      "breaks": 0,
+      "checks": 6,
+      "crop": "full",
+      "encode_ms": 146.52205900347326,
+      "encoder": "wemm",
+      "crop_hash": "2de258d7ec1ed4bdb601b266c2fc00544c9e181b4b6375bfbc4d6db838139fe8",
+      "source": "sibling"
+    },
+    "images": "5306c95c35d193d5fa33fff6f46623ae09426b8532a26250967184269a051dfd"
+  },
+  {
+    "model": "wemm",
+    "replay": {
+      "success": true,
+      "step": 147,
+      "max_error": 4.996955841779591e-06,
+      "lifted": {
+        "salad_dressing_1_main": 71
+      },
+      "goals": {
+        "in salad_dressing_1 basket_1_contain_region": true
+      },
+      "record": "B4C/libero_object_t2_s25-20261225T005257"
+    },
+    "receipts": [
+      {
+        "id": 6,
+        "entity": "salad dressing",
+        "step": 67,
+        "outcome": "OK",
+        "holding": 1,
+        "dx": -0.0011999999999999789,
+        "dy": 0.0,
+        "dz": 9.999999999998899e-05,
+        "dyaw": -0.030000000000001137
+      }
+    ],
+    "task": "libero_object_t2",
+    "seed": 25,
+    "init_state": 25,
+    "instruction": "Pick the salad dressing and place it in the basket",
+    "success": true,
+    "step": 147,
+    "step_limit": 280,
+    "turns": 8,
+    "end": "episode_over",
+    "errors": [],
+    "seconds": 25.3,
+    "mode": "B4",
+    "group": "C",
+    "i": 5,
+    "record": "B4C/libero_object_t2_s25-20261225T005257",
+    "latencies": [
+      1.94,
+      1.91,
+      2.03,
+      2.7,
+      2.94,
+      2.22,
+      1.77,
+      3.75
+    ],
+    "usage": {
+      "prompt": 86023,
+      "completion": 715,
+      "cached": 51088,
+      "reasoning": 0
+    },
+    "memory": {
+      "hits": 1,
+      "auto": 0,
+      "reads": 0,
+      "frames": 0,
+      "receipts": 1,
+      "learned": 1,
+      "tokens": 71,
+      "lookup_ms": [
+        0.1392
+      ],
+      "breaks": 0,
+      "checks": 7,
+      "crop": "full",
+      "encode_ms": 148.47898799052928,
+      "encoder": "wemm",
+      "crop_hash": "72fa0f451dc7818bec48aae28ce2de8b2c85e719a69b2885d63be812514e2ed8",
+      "source": "sibling"
+    },
+    "images": "f23ed39bb50877e4f35a6ec646b3d3163c8e572e5d000e3dd207c59fad7afb5c"
+  }
+]

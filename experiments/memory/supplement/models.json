@@ -1,0 +1,181 @@
+{
+  "bge": {
+    "repo": "BAAI/bge-small-en-v1.5",
+    "files": {
+      "onnx/model.onnx": {
+        "sha256": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+        "size": 133093490
+      },
+      "tokenizer.json": {
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "size": 711396
+      }
+    }
+  },
+  "gemma": {
+    "repo": "google/embeddinggemma-2",
+    "files": {
+      "README.md": {
+        "sha256": "2c058c304c68221f1de80979594036eff3972b2bce686bb7b0f43621a6b0b011",
+        "size": 22234
+      },
+      "chat_template.jinja": {
+        "sha256": "4b852efc0b9960283e735363331e6f325b33bc74bdbaa076f595bc4e9b94d85e",
+        "size": 1016
+      },
+      "config.json": {
+        "sha256": "b8f1e9931b57fbc054acdb445c41765d55b0074c58d145fa82839941ad1b5bb3",
+        "size": 4455
+      },
+      "config_sentence_transformers.json": {
+        "sha256": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+        "size": 1565
+      },
+      "configuration.json": {
+        "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd",
+        "size": 76
+      },
+      "model.safetensors": {
+        "sha256": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79",
+        "size": 1488915288
+      },
+      "modules.json": {
+        "sha256": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
+        "size": 413
+      },
+      "preprocessor_config.json": {
+        "sha256": "ea2ae257e901064abdd98dceb19f2b0da06af600bed15e0f99f5c85c37ee9d78",
+        "size": 511
+      },
+      "processor_config.json": {
+        "sha256": "168f6a08522f3ce5dea596d94d003af2fd691742d4f41fe1f9d8cce76bfbf69c",
+        "size": 1788
+      },
+      "sentence_bert_config.json": {
+        "sha256": "b1bcd9f2dce3ae863b359e87d0710b5dbc3314a59ecb4e2f97c7778fc8e4b228",
+        "size": 747
+      },
+      "tokenizer.json": {
+        "sha256": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+        "size": 32170510
+      },
+      "tokenizer_config.json": {
+        "sha256": "17bd5d6e9364ca49a534e1502076593317c298d4a663623091ed45388f004874",
+        "size": 1599
+      }
+    }
+  },
+  "wemm": {
+    "repo": "WeChat-Vision/WeMM-Embedding-Omni-0.9B",
+    "files": {
+      "LICENSE": {
+        "sha256": "b11527fe7f4001d1e9391cfe7824a05f7c194fa25e28714a4b382dfd9a4c909b",
+        "size": 21584
+      },
+      "README.md": {
+        "sha256": "be741713d450e223fa117fa277ec97cbf1d62d7d03ac916d97cc45ffcee724e7",
+        "size": 7681
+      },
+      "chat_template.jinja": {
+        "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+        "size": 7755
+      },
+      "config.json": {
+        "sha256": "10311c0ed6d37e1f48528f5b16bcf23166bd9b26bbb0c1797747948bdf696939",
+        "size": 6280
+      },
+      "config_sentence_transformers.json": {
+        "sha256": "e6b3f196dca5c86a1d19bf9b60c1171793bd383ce2b4587701228ac8c0d37e87",
+        "size": 184
+      },
+      "configuration.json": {
+        "sha256": "625c81a3527ce4f7a739854b431f380a987dc4af5e07e099b568e50e2e3b248c",
+        "size": 64
+      },
+      "configuration_qwen3_5.py": {
+        "sha256": "8241706dd5719024ded7dd5aa800e8706558bb943f06a1a6b5ea9443368d8540",
+        "size": 36347
+      },
+      "decode_worker.py": {
+        "sha256": "ee93d6876c85b1c532b904be7fe6c889bdb38a0fa3fa2e428368dc51b6254275",
+        "size": 18836
+      },
+      "embedding_output.py": {
+        "sha256": "a5378a7385ac9229ed9253fd53a8a5d70ed21720c9ab5e7fcf212461842e4b5c",
+        "size": 7360
+      },
+      "generation_config.json": {
+        "sha256": "23a7ef3edf71c392c60617d6946dcb462ed2652a85b3d933a0b1afc504c253ab",
+        "size": 117
+      },
+      "h5_modeling_bert.py": {
+        "sha256": "3f62ed4924fab1acb9baacb0c27676b1dd59731218be28e7f2c6d49c3361955f",
+        "size": 50135
+      },
+      "h5_modeling_whisper.py": {
+        "sha256": "30fb87637df9d2080af1843a2ee28c5403e08c85d931949610b6cbc093c0f3f8",
+        "size": 69750
+      },
+      "inference.py": {
+        "sha256": "ffab153f87a4439f9fcdfc43efb02b029b4f091b6ec5d2d282e1eb2368a66f59",
+        "size": 3043
+      },
+      "media_loader.py": {
+        "sha256": "691b5d5d6f79960850589ec741597fe1a7b65dceacb17e1e9536c1550c95ec75",
+        "size": 35875
+      },
+      "model.safetensors": {
+        "sha256": "31da1f3998c44fb90a5bcd4ae3be6c99ccfbaa96f36fb33f928cc52b91d93e34",
+        "size": 1921263018
+      },
+      "modeling_qwen3_5.py": {
+        "sha256": "16f68fbccbd5f81fdddf6a2f3f2d4ac5697d2a53fb3d734e1f0c999793ea8e4f",
+        "size": 102901
+      },
+      "modeling_st_wemm.py": {
+        "sha256": "1bfc1e418ce6b0ef3c116e50c3533e1846e88dad3ea3e5a157feec4b92cf1680",
+        "size": 7009
+      },
+      "modeling_wemm_embedding.py": {
+        "sha256": "8e3715c37acb540d4d7dbb14d5a9477bc315b92d9049973d82091a8fad53d02b",
+        "size": 1392
+      },
+      "modules.json": {
+        "sha256": "c93e82cb6a2b1da02b0d2650db090b5f806d37cecddc63520dea7d8c433a6029",
+        "size": 167
+      },
+      "preprocessor_config.json": {
+        "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "size": 390
+      },
+      "processing_wemm_embedding.py": {
+        "sha256": "974566a2ea2857004062d5070d0d7f8be96d01e54dd9f9f9e343a61e49368591",
+        "size": 137348
+      },
+      "processor_config.json": {
+        "sha256": "d02a1468d5431efc819c7a081e1ba912eecb0edcf4d2de8897c0e79aae59b135",
+        "size": 151
+      },
+      "requirements-inference.txt": {
+        "sha256": "49b8d9eeba4d5f3a9944b8f5e2fc0fdff3ec6ff6c1d81234ece59e93cbab0d5c",
+        "size": 149
+      },
+      "sentence_bert_config.json": {
+        "sha256": "5dde94628c5b12647906d23781fd23b63e4e747a3bf3b93a9fe0f630b82bf9bc",
+        "size": 1007
+      },
+      "tokenizer.json": {
+        "sha256": "40e444c744512f423da4c8443c47c21e22ff76056ba4e9796a81c04c13a9daf0",
+        "size": 19990378
+      },
+      "tokenizer_config.json": {
+        "sha256": "1fc5c245a8105b366e6bb103d448e462fda0e1177405f02678aa0c7b3f1dbeb3",
+        "size": 1129
+      },
+      "video_preprocessor_config.json": {
+        "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+        "size": 385
+      }
+    }
+  }
+}

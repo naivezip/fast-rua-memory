@@ -1,0 +1,104 @@
+{
+  "explore": {
+    "bge-0.85": {
+      "n": 600,
+      "links": 594,
+      "wrong": 304,
+      "splits": 2,
+      "repeats": 590
+    },
+    "bge-0.95": {
+      "n": 600,
+      "links": 594,
+      "wrong": 304,
+      "splits": 2,
+      "repeats": 590
+    },
+    "gemma-0.85": {
+      "n": 600,
+      "links": 593,
+      "wrong": 240,
+      "splits": 1,
+      "repeats": 590
+    },
+    "gemma-0.95": {
+      "n": 600,
+      "links": 580,
+      "wrong": 0,
+      "splits": 10,
+      "repeats": 590
+    },
+    "wemm-0.85": {
+      "n": 600,
+      "links": 587,
+      "wrong": 31,
+      "splits": 4,
+      "repeats": 590
+    },
+    "wemm-0.95": {
+      "n": 600,
+      "links": 545,
+      "wrong": 0,
+      "splits": 45,
+      "repeats": 590
+    }
+  },
+  "holdout": {
+    "bge-0.85": {
+      "n": 600,
+      "links": 594,
+      "wrong": 292,
+      "splits": 1,
+      "repeats": 590
+    },
+    "bge-0.95": {
+      "n": 600,
+      "links": 594,
+      "wrong": 292,
+      "splits": 1,
+      "repeats": 590
+    },
+    "gemma-0.85": {
+      "n": 600,
+      "links": 592,
+      "wrong": 180,
+      "splits": 1,
+      "repeats": 590
+    },
+    "gemma-0.95": {
+      "n": 600,
+      "links": 579,
+      "wrong": 0,
+      "splits": 11,
+      "repeats": 590
+    },
+    "wemm-0.85": {
+      "n": 600,
+      "links": 587,
+      "wrong": 31,
+      "splits": 4,
+      "repeats": 590
+    },
+    "wemm-0.95": {
+      "n": 600,
+      "links": 544,
+      "wrong": 0,
+      "splits": 46,
+      "repeats": 590
+    }
+  },
+  "latency_ms": {
+    "bge": [
+      5.683432500518393,
+      6.597503443481399
+    ],
+    "gemma": [
+      43.129823498020414,
+      47.001280154654516
+    ],
+    "wemm": [
+      79.21305300260428,
+      87.19164540525526
+    ]
+  }
+}
