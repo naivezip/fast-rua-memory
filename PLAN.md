@@ -23,7 +23,7 @@ flowchart TB
         Hook["FastRUAMemoryHook (H0 Summary <=150 tok + Fault Fallback <=120 tok, <=1 Frame)"]
         Proxy["RobotProxyWrapper (Intercepts Robot._call)"]
         SandboxAPI["Read-Only Sandbox API (memory.prior / failures / inspect_frame)"]
-        Resolver["EntityResolver (oracle | perception: 3D Size Hard Filter + 256d Multimodal Vec + IDSwitchNoise)"]
+        Resolver["EntityResolver (oracle | B3 zero-neural 3D+HSV | B4 multimodal 256d + IDSwitchNoise)"]
         Guard["Real-Robot SafetyGuard (<=5cm Clamp + table_guard + dry_run + calib_hash)"]
         Embed["UnifiedEmbedder (Hash+HSV CI | Dual-5090 WeMM-Omni-0.9B Loopback or EmbeddingGemma-2 440M, 256d MRL)"]
         Writer["Async Single-Writer Queue (<2ms Enqueue, 4-Event 480p Wrist+Ext Capture)"]
@@ -238,11 +238,17 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
 
 ### 4.2 Dual-Mode `EntityResolver` (`ADR-04`, `ADR-09`, `ADR-12`)
 
-- **`oracle` mode**: Direct deterministic mapping from simulator entity ID (`sim_obj_id`) → `canonical_entity_id`. Used to establish the clean retrieval upper bound.
-- **`perception` mode** (Two-Stage Multimodal Gated Matcher on Dual RTX 5090; `Hash + HSV` fallback in offline CI):
+- **`oracle` mode**: Direct deterministic mapping from simulator entity ID (`sim_obj_id`) → `canonical_entity_id`. Used to establish the clean retrieval upper bound across `B3` / `B4`.
+- **`perception-light` mode (`B3: Pure ActionSQL (No-Embedder)` & offline CI)**: Zero-VRAM deterministic matcher requiring no neural encoder:
+  1. **3D Geometric Hard Filter**: Filter candidate entities in `robot_profile` whose 3D `size` (`Thing.size`) falls within `±25%` (or `±2.5 cm`).
+  2. **Deterministic Key & HSV Scoring**: Match normalized `robot.find` phrase / soft aliases + 24-bin SAM3 mask `HSV` histogram (plus optional 3D proximity when unreset). Resolves exact `canonical_entity_id` or registers a new ID without any multimodal vector fallback.
+- **`perception-multimodal` mode (`B4: Hybrid (ActionSQL + Multimodal)`)** (Two-Stage Multimodal Gated Matcher on Dual RTX 5090):
   1. **Stage 1 — 3D Geometric Hard Filter**: Filter candidate entities in `(robot_profile, embed_model)` whose 3D `size` (`Thing.size`) falls within `±25%` (or `±2.5 cm`) to prevent cross-scale false merges. Never compare vectors across mismatched `embed_model` values.
   2. **Stage 2 — Unified Multimodal Vector Scoring**: Encode `(SAM3 mask crop + normalized robot.find phrase)` into an MRL **256-dim L2-normalized vector** via `UnifiedEmbedder` (`< 50 ms` p95 on 5090) and score candidates by multimodal cosine similarity (optionally adding bounded 3D proximity tie-breaking when the scene is unreset).
-  3. **Threshold Routing**: If top score `>= 0.85` (high threshold): resolve to existing `canonical_entity_id` for exact `ActionSQL` lookup (recording a soft alias if the phrase differs). Else: register a new `canonical_entity_id` and let `Hybrid(SQL+RAG)` query the same 256d vector space at a mid threshold to transfer verified sibling residuals.
+  3. **Dual-Threshold Routing**:
+     - **L1 (`sim >= 0.85`, high threshold)**: Resolve to existing `canonical_entity_id` for exact `ActionSQL` lookup (recording a soft alias if the phrase differs).
+     - **L2 (`τ_mid <= sim < 0.85`, mid-range fallback)**: Register a new `canonical_entity_id` so subsequent writes stay isolated to the new instance, while querying the same 256d vector space for read-only transfer of `active` verified sibling residuals.
+     - **Below `τ_mid`**: Register a new `canonical_entity_id` and fall back to cold-start `robot.measure()`.
 - **`IDSwitchNoiseInjector` (Benchmark Stress Axis)**: Wraps `EntityResolver` with configurable probability `p_switch ∈ {0.0, 0.10, 0.20}` (either splitting one true object into a phantom ID or colliding two sibling objects onto one ID) to plot exact degradation curves.
 
 ### 4.3 Real-Robot Physical Safety Guard & Dual-5090 Isolation (`ADR-12`, `ADR-15`, `ADR-16`, `ADR-17`)
@@ -256,23 +262,23 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
 
 ## 5. Controlled Comparison Matrix & Embedder Fairness (`ADR-10`, `ADR-12`)
 
-### 5.1 Five Core Backends + Three Ablations
+### 5.1 Five Orthogonal Backends + Three Ablations
 
-| ID | Variant | Retrieval & Storage Mechanism | Scientific Hypothesis Tested |
+| ID | Variant | Retrieval & Storage Mechanism | Scientific Hypothesis / Controlled Variable |
 | :--- | :--- | :--- | :--- |
-| **B0** | `No-Memory` | Stateless vanilla `Fast-RUA` | Zero-memory baseline (re-pays trial-and-error every episode) |
-| **B1** | `Dense-RAG` | Top-$k$ cosine similarity over multimodal/text action logs (`UnifiedEmbedder`, 256d MRL) | Strong 2026-grade fuzzy recall vs. stale-history pollution & repeat-interaction drift (`2504.21716`, `PACMI`) |
+| **B0** | `No-Memory` | Stateless vanilla `Fast-RUA` | Zero-memory lower bound (re-pays trial-and-error every episode) |
+| **B1** | `Dense-RAG (Multimodal)` | Top-$k$ cosine similarity over raw multimodal/text action logs (`UnifiedEmbedder`, 256d MRL) | **Matches `B4`'s embedder**: tests 2026-grade fuzzy recall vs. stale-history pollution & repeat-interaction drift (`2504.21716`, `PACMI`) |
 | **B2** | `LEXP-style` | Category-scoped compiled verbal physical lessons (coarse rounded hints + failure notes) | Tests *"quantified numeric telemetry vs. prose-only lessons"* (`Self-Shot` / `LEXP`) |
-| **B3** | `ActionSQL` | Receipt-gated `WAL` SQLite (`prior_versions` + soft invalidation + `avoid_offsets` + `calib_hash`) | Core structured exact-instance telemetry store (`< 5 ms` SQL lookup, minimal stale error) |
-| **B4** | `Hybrid (SQL+RAG)` | Exact `ActionSQL` first → unified 256d multimodal sibling fallback into `ActionSQL` verified residuals on miss | Balances exact repeated-object precision with novel-object visual-semantic transfer |
-| **A1** | `ActionSQL-NoAntiStale` | `B3` with soft-invalidation & state-flip versioning disabled (functionally `IOM`-equivalent) | Isolates value of versioned anti-stale hygiene on Regime B & D |
-| **A2** | `ActionSQL-NoNegConstraints` | `B3` with `avoid_offsets` suppressed | Isolates value of explicit negative failure guards |
-| **A3** | `Embedder Sensitivity` | Swap `bge-small-en-v1.5 (33M)` vs. `EmbeddingGemma 2 (440M, 256d)` vs. `WeMM-Embedding-Omni-0.9B (256d)` on `B1`/`B4` | Proves `ActionSQL` advantage stems from state hygiene (not weak RAG embedder) and measures multimodal gains on Regime C & textured ID-switch |
+| **B3** | `Pure ActionSQL (No-Embedder)` | Receipt-gated `WAL` SQLite (`prior_versions` + soft invalidation + `avoid_offsets` + `calib_hash`) with **zero-neural matching** (`oracle` or `3D size + phrase + HSV`; no Gemma/WeMM) | **True pure SQLite**: zero extra VRAM (`< 5 ms` lookup); isolates pure relational state-machine gains without multimodal neural assistance |
+| **B4** | `Hybrid (ActionSQL + Multimodal)` | Same receipt-gated `WAL` SQLite state machine (`B3`) **+** `UnifiedEmbedder` (256d MRL) for L1 multimodal entity alignment (`>= 0.85`) and L2 read-only sibling fallback (`τ_mid <= sim < 0.85` into `active` verified residuals) | **True Hybrid**: **`B4` vs. `B3`** isolates the net gain of multimodal vector Re-ID & sibling transfer; **`B4` vs. `B1`** isolates the net gain of relational state hygiene under the identical embedder |
+| **A1** | `NoAntiStale (IOM-equiv.)` | `B3`/`B4` with soft-invalidation & state-flip versioning disabled | Isolates value of versioned anti-stale hygiene on Regime B & D |
+| **A2** | `NoNegConstraints` | `B3`/`B4` with `avoid_offsets` suppressed | Isolates value of explicit negative failure guards |
+| **A3** | `Embedder Sensitivity` | Swap `bge-small-en-v1.5 (33M)` vs. `EmbeddingGemma 2 (440M, 256d)` vs. `WeMM-Embedding-Omni-0.9B (256d)` across `B1` & `B4` | Proves `B4 > B1` stems from relational state hygiene (not weak RAG embedder) and measures multimodal gains over `B3 (No-Embedder)` on Regime C & textured ID-switch |
 
 ### 5.2 `UnifiedEmbedder` Protocol (`ADR-12`)
 
-- **Unit Tests / Offline CI**: Deterministic `Hash + HSV` fallback (`blake2b` + 24-bin HSV), zero network/model download, `< 1 s` full test suite.
-- **Formal Benchmarks (M0.5 Final Tables, M1 LIBERO, Real FR3 on Dual RTX 5090)**: Unified multimodal 256-dim MRL encoder taking `(SAM3 crop + object phrase)`:
+- **Unit Tests / Offline CI & `B3: Pure ActionSQL (No-Embedder)`**: Deterministic zero-neural `Hash + HSV` + 3D-size matcher, zero network/model download, zero extra VRAM, `< 1 s` full test suite.
+- **Formal Benchmarks (`B1: Dense-RAG` & `B4: Hybrid` in M0.5 / M1 / Real FR3 on Dual RTX 5090)**: Identical multimodal 256-dim MRL encoder taking `(SAM3 crop + object phrase)`:
   - **Primary**: `WeMM-Embedding-Omni-0.9B` (FP8 `~1 GB`, isolated local `vLLM`/`SGLang` loopback at `127.0.0.1:8000`; `3B` if FP8 `Fast-RUA-27B` leaves headroom).
   - **Tight-VRAM Alternative**: `EmbeddingGemma 2` (440M text+image selective load, audio encoder disabled, `< 1 GB` VRAM, in-process compatible).
   - **Text-Only Ablation Anchor (`A3`)**: `BAAI/bge-small-en-v1.5` (33M ONNX).
@@ -282,10 +288,10 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
 ## 6. Staged Execution Roadmap
 
 ### Stage 1 — M0.5: Leak-Free Local CPU Simulation & Core Plugin Verification
-**Goal**: Build the production `fast_rua_memory` Python package and prove honest separation across all `5` backends + `2` ablations locally on CPU before spending GPU hours.
+**Goal**: Build the production `fast_rua_memory` Python package and prove honest separation across all `5` orthogonal backends + `3` ablations locally on CPU before spending GPU hours.
 
 - **Key Deliverables**:
-  1. **Core Package (`src/fast_rua_memory/`)**: `schema.py`, `sqlite_store.py` (`WAL` + 5-table DDL with `embed_model`/`entity_vec_blob` + async single-writer queue + `200 MB` ring eviction), `resolver.py` (`oracle` + 2-stage multimodal `perception` + `IDSwitchNoiseInjector`), `safety.py` (object-local `measured_yaw` rotation + clamp + `dry_run` gate + `calib_hash`), `embedder.py` (`HashHsvEmbedder` + `WeMMLoopbackEmbedder` + `EmbeddingGemma2Embedder` + `OnnxBgeEmbedder`), `backends.py` (`B0`–`B4` + `A1`–`A3`), `hook.py` (`FastRUAMemoryHook` + `RobotProxyWrapper`).
+  1. **Core Package (`src/fast_rua_memory/`)**: `schema.py`, `sqlite_store.py` (`WAL` + 5-table DDL with `embed_model`/`entity_vec_blob` + async single-writer queue + `200 MB` ring eviction), `resolver.py` (`oracle` + `B3` zero-neural `3D+HSV` + `B4` multimodal 256d + `IDSwitchNoiseInjector`), `safety.py` (object-local `measured_yaw` rotation + clamp + `dry_run` gate + `calib_hash`), `embedder.py` (`HashHsvEmbedder` + `WeMMLoopbackEmbedder` + `EmbeddingGemma2Embedder` + `OnnxBgeEmbedder`), `backends.py` (`B0`–`B4` + `A1`–`A3`), `hook.py` (`FastRUAMemoryHook` + `RobotProxyWrapper`).
   2. **Leak-Free Local Simulator Fix (`ADR-14`)**: Remove the legacy `0.52 * (true_offset - est)` oracle leakage that inflated `B0: No-Memory` to `93.68%` SR. Replace with realistic noisy local exploration:
      - Blind/noisy visual estimate on step 1 (`±3.5 cm` initial perception bias on hard-to-grasp geometries);
      - Coarse contact-direction feedback only when within touch radius (zero access to exact `true_offset`);
@@ -294,7 +300,7 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
   3. **Diagnostic Benchmark Matrix (`4` Regimes × `3` ID-Switch Noise Levels × `5` Seeds)**:
      - **Regime A (Repeated Calibration)**: Same objects across `6` episodes with non-trivial local grasp offsets.
      - **Regime B (Dynamic State & Offset Perturbation)**: Mid-session `object_state` flips, `2.5 cm` offset shifts, and simulated `OPERATOR_ABORT` / `calib_hash` resets.
-     - **Regime C (Novel Paraphrased Sibling Transfer)**: Unseen object instances with paraphrased descriptions (e.g., `porcelain_cup` ← `ceramic_mug`) testing real ONNX semantic transfer.
+     - **Regime C (Novel Paraphrased Sibling Transfer)**: Unseen object instances with paraphrased descriptions (e.g., `porcelain_cup` ← `ceramic_mug`) testing multimodal/semantic transfer (`B4: Hybrid` vs. `B3: Pure ActionSQL`).
      - **Regime D (Long-Horizon Distractor Scaling)**: `50 / 200 / 500` historical distractor receipts measuring SR, stale error, p95 retrieval latency (`ms`), and injected token count.
      - **Stress Axis**: Repeat Regimes A–D at `p_switch ∈ {0%, 10%, 20%}` via `IDSwitchNoiseInjector`.
   4. **Unit & Contract Tests (`pytest`)**: Verify `WAL` concurrency, `< 2 ms` async enqueue, `active`-protected ring eviction, object-local `measured_yaw` rotation round-trip (including `90°` / `180°` yaw turns), `embed_model` vector-space isolation, `5 cm` safety clamp, `OPERATOR_ABORT` immediate superseding, `calib_hash` epoch isolation, and `<= 150 / 120` token caps.
@@ -314,15 +320,15 @@ Whenever `SUM(byte_size) > 200 MiB` or `COUNT(*) > 500` in `keyframes`:
   1. **Hardware Safety Drill (`ALLOW_MOTION=0` → `1`)**: Verify `5 cm` residual clamping, `table_guard` rejection of low z-targets, and `dry_run=True` reachability preflight prior to first reused grasp.
   2. **Calibration-Epoch Isolation Test**: Run calibrated repeat grasps under `fr3.local.json` hash A → modify camera extrinsic calibration (hash B) → confirm zero stale-offset execution on episode 1 of epoch B.
   3. **Live `OPERATOR_ABORT` Test**: Trigger `'q'` / `Ctrl+C` during an intentionally perturbed trajectory → confirm `outcome='OPERATOR_ABORT'` immediately marks prior `superseded` and prevents repeat approach on the next trial.
-  4. **Wrist-Camera Lazy Inspection & Tabletop Benchmark**: Confirm 4-event `480p` wrist+external capture adds `< 2 ms` to control loop under `WAL` async writer, and run `3–5` real-world repeat/perturbed manipulation tasks comparing `No-Memory` vs. `Hybrid(SQL+RAG)`.
+  4. **Wrist-Camera Lazy Inspection & Tabletop Benchmark**: Confirm 4-event `480p` wrist+external capture adds `< 2 ms` to control loop under `WAL` async writer, and run `3–5` real-world repeat/perturbed manipulation tasks comparing `No-Memory`, `Pure ActionSQL (No-Embedder)`, and `Hybrid (ActionSQL + Multimodal)`.
 
 ---
 
 ## 7. Pass / Kill Criteria & Risk Mitigations
 
 ### Pass / Kill Gates
-- **M0.5 Pass**: On the leak-free simulator (`0%` ID-switch), `B0: No-Memory` SR sits in a realistic `40%–65%` band (not saturated at `93%+`); `ActionSQL` and `Hybrid` reduce stale-action error by `>= 80%` vs. `Dense-RAG` on Regimes B & D; `Hybrid` beats pure `ActionSQL` by `>= 15 pp` on paraphrased Regime C via ONNX transfer; p95 SQLite retrieval stays `< 5 ms`.
-- **M1 Pass**: On multi-episode perturbed LIBERO with frozen `Fast-RUA-27B` on dual RTX 5090, `Hybrid(SQL+RAG)` improves repeat/perturbed SR or cuts average steps by `>= 20%` over `No-Memory`, keeps `EntityResolver` **False Merge Rate `< 3%`**, multimodal encode **p95 latency `< 50 ms`**, median turn latency `< 1 s`, and KV-cache prefix breaks at `0` (excluding natural `conversation.py` image-window trims).
+- **M0.5 Pass**: On the leak-free simulator (`0%` ID-switch), `B0: No-Memory` SR sits in a realistic `40%–65%` band (not saturated at `93%+`); `B3: Pure ActionSQL` and `B4: Hybrid` reduce stale-action error by `>= 80%` vs. `B1: Dense-RAG` on Regimes B & D; `B4: Hybrid` beats `B3: Pure ActionSQL (No-Embedder)` by `>= 15 pp` on paraphrased/textured Regime C via multimodal sibling transfer; p95 SQLite retrieval stays `< 5 ms`.
+- **M1 Pass**: On multi-episode perturbed LIBERO with frozen `Fast-RUA-27B` on dual RTX 5090, `B4: Hybrid (ActionSQL + Multimodal)` improves repeat/perturbed SR or cuts average steps by `>= 20%` over `B0: No-Memory`, outperforms `B1: Dense-RAG` under the identical embedder on dynamic perturbations, keeps `EntityResolver` **False Merge Rate `< 3%`**, multimodal encode **p95 latency `< 50 ms`**, median turn latency `< 1 s`, and KV-cache prefix breaks at `0` (excluding natural `conversation.py` image-window trims).
 - **Kill / Pivot Trigger**: If `WeMM-Embedding-Omni-0.9B` loopback encode exceeds `50 ms` p95 or `EntityResolver` False Merge Rate exceeds `3%` under textured scenes, switch default to in-process `EmbeddingGemma 2` (440M text+image, 256d) or tighten the 3D `size` gate and high similarity threshold.
 
 ### Key Failure Modes & Mitigations

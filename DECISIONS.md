@@ -14,10 +14,10 @@ All 17 architectural decisions (`ADR-01` through `ADR-17`) settled through four 
 | **ADR-06** | Coordinate Frame & Granularity | Object-local `measured_yaw`-rotated 3D residuals `(dx, dy, dz, dyaw)` + grasp flags (`pitch, roll, grip_width, gentle, contact`) |
 | **ADR-07** | Anti-Stale & Invalidation Policy | Versioned soft-invalidation (`active`/`superseded`, `fail_streak >= 2`, state-flip immediate flip, retain `avoid_offsets`) |
 | **ADR-08** | Zero-Shot Trigger Guarantee | Host event-driven fallback on `Blocked`/`Dropped`/`OPERATOR_ABORT` + optional sandbox `memory.*` functions |
-| **ADR-09** | Unprivileged Perception Matching | Two-stage gated matcher (3D `size` hard filter + MRL 256d multimodal `SAM3 crop + phrase` vector; `Hash+HSV` CI fallback) + `IDSwitchNoiseInjector` |
-| **ADR-10** | Baseline Matrix & First Target | `5` backends (`No-Memory`, `Dense-RAG`, `LEXP`, `ActionSQL`, `Hybrid`) + `3` ablations (`IOM`, `NoNegConstraints`, `A3: Embedder Sensitivity`); local sim first |
+| **ADR-09** | Unprivileged Perception Matching | Split by arm: `B3: Pure ActionSQL` uses zero-neural matching (`3D size` + normalized phrase + `HSV`); `B4: Hybrid` upgrades to two-stage multimodal gated matcher (`3D size` hard filter + 256d MRL `SAM3 crop + phrase` vector: `>= 0.85` L1 align, mid-range L2 sibling fallback) + `IDSwitchNoiseInjector` |
+| **ADR-10** | Baseline Matrix & First Target | `5` orthogonal backends (`B0: No-Memory`, `B1: Dense-RAG`, `B2: LEXP`, `B3: Pure ActionSQL [No-Embedder]`, `B4: Hybrid [ActionSQL + Multimodal]`) + `3` ablations (`A1: NoAntiStale/IOM`, `A2: NoNegConstraints`, `A3: Embedder Sensitivity`); local sim first |
 | **ADR-11** | Upstream `Fast-RUA` Integration | Zero-invasion runtime proxy wrapper intercepting `Robot._call()` + `episode` / `kernel` boundary |
-| **ADR-12** | Unified Multimodal Embedder (Dual 5090) | `UnifiedEmbedder` protocol (256d MRL): `Hash+HSV` for offline CI; `WeMM-Embedding-Omni-0.9B` (isolated loopback service, `3B` if FP8 headroom) or `EmbeddingGemma 2` (440M text+image) on dual RTX 5090 |
+| **ADR-12** | Unified Multimodal Embedder (Dual 5090) | `UnifiedEmbedder` protocol (256d MRL) shared strictly by `B1: Dense-RAG` & `B4: Hybrid` (`WeMM-Embedding-Omni-0.9B` loopback or `EmbeddingGemma 2` 440M text+image on dual RTX 5090); `B3: Pure ActionSQL` & offline CI stay zero-neural (`Hash + HSV`) |
 | **ADR-13** | Storage Topology & Hard Budgets | Single-file `WAL` SQLite with `keyframes` BLOBs (`<= 200 MB` ring buffer protecting `active` refs); `<= 150 / 120` tok & `<= 2` auto-frames/ep |
 | **ADR-14** | Local Simulation Rigor | Staged plan: M0.5 fixes `true_offset` leakage + adds ID-switch sweep → M1 connects real LIBERO / `Fast-RUA` |
 | **ADR-15** | Real-Robot Safety & Human Stop | Physical residual clamp (`<= 5 cm`) + `table_guard` + `dry_run=True` preflight; `OPERATOR_ABORT` immediately supersedes used prior |
@@ -96,18 +96,21 @@ All 17 architectural decisions (`ADR-01` through `ADR-17`) settled through four 
 - **Rationale**: Deconfounds memory retrieval failures from entity-tracking errors and yields a clean sensitivity curve.
 - **Revisit Trigger**: None — core structural invariant.
 
-#### ADR-09 (Q9): Two-Stage Multimodal Perception Matcher + Controllable `IDSwitchNoiseInjector`
-- **Decision**: Implement `perception` mode as a two-stage gated matcher backed by the shared `UnifiedEmbedder` (`ADR-12`): (1) **3D `size` geometric hard filter** (`±25%` or `±2.5 cm`) to prevent cross-scale false merges; (2) **MRL 256-dim multimodal cosine similarity** over `(SAM3 mask crop + normalized robot.find phrase)` (plus optional 3D proximity when unreset). High similarity (`>= 0.85`) resolves to an existing `canonical_entity_id` for `ActionSQL`; mid-range similarity on miss hands off directly in the same vector space to `Hybrid` sibling residual transfer. Retain `Hash + HSV` strictly as the offline CI fallback, and keep the seeded `IDSwitchNoiseInjector` (`0%`, `10%`, `20%`) for controlled robustness sweeps.
-- **Rejected**: (A) HSV-only production matcher (fragile under lighting shifts, reflections, and textured tabletop objects, risking catastrophic False Merge corruption in `ActionSQL`); (B) Splitting entity resolution (HSV) and sibling fallback (text-only RAG) into disconnected feature spaces.
-- **Rationale**: Minimum deployment hardware is locked at **dual RTX 5090 (64 GB VRAM)**, eliminating the single-GPU zero-VRAM compromise. Because `EntityResolver` is the single-point bottleneck of `ActionSQL` (`GraphGit` shows 32 ID switches drop SR from `51.7%` to `46.9%`), allocating `~1–3 GB` VRAM to a unified multimodal encoder secures both exact entity identity and visual-semantic sibling transfer within `< 50 ms` p95 latency.
+#### ADR-09 (Q9): Unprivileged Perception Matching (`B3` Zero-Neural vs. `B4` Multimodal) + `IDSwitchNoiseInjector`
+- **Decision**: Decouple zero-neural symbolic matching from neural multimodal matching cleanly across `B3` and `B4`:
+  - **`B3: Pure ActionSQL (No-Embedder)`**: Uses a zero-VRAM deterministic perception matcher (`3D size` `±25%` / `±2.5 cm` hard filter + normalized phrase / soft aliases + 24-bin SAM3 mask `HSV` histogram & optional 3D proximity). Zero neural embedding model is loaded, establishing the true pure-SQLite latency and accuracy baseline.
+  - **`B4: Hybrid (ActionSQL + Multimodal)`**: Upgrades the perception matcher to a two-stage gated matcher backed by `UnifiedEmbedder` (`ADR-12`): (1) **3D `size` geometric hard filter** (`±25%` or `±2.5 cm`) to prevent cross-scale false merges; (2) **MRL 256-dim multimodal cosine similarity** over `(SAM3 mask crop + normalized robot.find phrase)` (plus optional 3D proximity when unreset). High similarity (`>= 0.85`) resolves L1 exact `canonical_entity_id` lookup in `ActionSQL`; mid-range similarity (`τ_mid <= sim < 0.85`) on miss registers a fresh `canonical_entity_id` for isolated writes while performing read-only L2 sibling fallback into `active` verified residuals in the same vector space.
+  - Keep the seeded `IDSwitchNoiseInjector` (`0%`, `10%`, `20%`) across arms for controlled robustness sweeps.
+- **Rejected**: (A) Putting `EmbeddingGemma 2` / `WeMM` inside the "pure SQLite (`B3`)" arm while keeping a separate `Hybrid` arm with the same embedder (confounds pure-SQL vs. neural-vector attribution and creates two near-duplicate arms); (B) Splitting entity resolution (`HSV`) and sibling fallback (text-only RAG) into disconnected feature spaces inside `Hybrid`.
+- **Rationale**: Separating `B3` (zero-neural) from `B4` (`SQLite + Multimodal Embedder`) yields two exact single-variable comparisons: **`B4` vs. `B3`** isolates the net gain of multimodal vector Re-ID + sibling transfer (`< 1–3 GB` VRAM, `< 50 ms` p95), while **`B4` vs. `B1 (Dense-RAG)`** holds the exact same multimodal embedder constant to isolate the net gain of relational state hygiene.
 - **Revisit Trigger**: False Merge Rate exceeds `3%` on real FR3 textured scenes (raise high threshold or tighten 3D size tolerance).
 
 #### ADR-12 (Q12): Unified Multimodal `UnifiedEmbedder` Protocol (Dual RTX 5090 Baseline)
-- **Decision**: Replace separate `TextEmbedder` and HSV matchers with a unified `UnifiedEmbedder` protocol emitting **MRL 256-dim L2-normalized vectors** (tagged by `embed_model` and `embed_dim` in SQLite to prevent cross-model vector-space mixing):
-  - **Offline Unit Tests / CI**: Deterministic `Hash + HSV` fallback (`< 1 s`, zero model download).
+- **Decision**: Provide a unified `UnifiedEmbedder` protocol emitting **MRL 256-dim L2-normalized vectors** (tagged by `embed_model` and `embed_dim` in SQLite to prevent cross-model vector-space mixing), shared **strictly** by `B1: Dense-RAG` and `B4: Hybrid (ActionSQL + Multimodal)` so both neural-retrieval arms operate on an identical encoder while `B3: Pure ActionSQL (No-Embedder)` remains zero-neural:
+  - **Offline Unit Tests / CI & `B3` Zero-Neural Perception**: Deterministic `Hash + HSV` matcher (`< 1 s`, zero model download, zero extra VRAM).
   - **Formal Benchmarks (M0.5 / M1) & Real FR3 (M2) on Dual RTX 5090 (64 GB VRAM)**: Primary **`WeMM-Embedding-Omni-0.9B`** (FP8 `~1 GB` VRAM; upgradeable to `3B` when `Fast-RUA-27B` runs FP8 with ample headroom), served via an isolated local `vLLM`/`SGLang` container or dedicated venv on `127.0.0.1:8000` to isolate its strict `transformers==5.11.0` pin; or lightweight in-process **`EmbeddingGemma 2` (440M text+image selective load, 300M audio encoder disabled)** when `Fast-RUA-27B` runs unquantized BF16 (`~54 GB` weights) with tight remaining VRAM.
 - **Rejected**: (A) Legacy `all-MiniLM-L6-v2` as formal `Dense-RAG` baseline (`0.4292` MTEB English v2 retrieval, 256-token truncation — invites strawman-baseline rejection in 2026); (B) Cloud `Gemini Embedding 2` API (`~0.8 s` RTT violates local `< 1 s` control loop); (C) `WeMM-Embedding-Omni-9B / 35B-A3B` (unnecessarily crowds `Fast-RUA-27B` KV-cache).
-- **Rationale**: Unifies entity re-ID and sibling RAG transfer into one shared multimodal space (`SAM3 crop + text`), preserves 256d MRL accuracy (`~95–98%` of full dim at `1/3` storage), and makes `Dense-RAG` a strong 2026-grade baseline.
+- **Rationale**: Unifies entity re-ID and sibling RAG transfer inside `B4: Hybrid` into one shared multimodal space (`SAM3 crop + text`), keeps `B3: Pure ActionSQL` strictly zero-embedder, and guarantees fair apples-to-apples comparison between `B1: Dense-RAG` and `B4: Hybrid`.
 - **Revisit Trigger**: Main-loop + loopback multimodal encode p95 latency exceeds `50 ms` (switch to in-process `EmbeddingGemma 2` 440M or batch-async cache).
 
 ---
@@ -124,10 +127,16 @@ All 17 architectural decisions (`ADR-01` through `ADR-17`) settled through four 
 
 ### Group 6: Baselines, Simulation Rigor & Real-Robot Safety
 
-#### ADR-10 (Q10): 5-Backend Matrix + 3 Ablations (`IOM`, `NoNeg`, `Embedder Sensitivity`)
-- **Decision**: Lock the controlled comparison to `5` backends (`B0: No-Memory`, `B1: Dense-RAG`, `B2: LEXP-style`, `B3: ActionSQL`, `B4: Hybrid(SQL+RAG)`) plus `3` ablations: `A1: ActionSQL-NoAntiStale` (`IOM`-equivalent), `A2: ActionSQL-NoNegConstraints`, and **`A3: Embedder Sensitivity`** (swapping `bge-small-en-v1.5 (33M)` vs. `EmbeddingGemma 2 (440M, 256d)` vs. `WeMM-Embedding-Omni-0.9B (256d)` on `Dense-RAG` and `Hybrid`). Formal `B1`/`B4` runs use the 2026-grade multimodal embedder (`ADR-12`) rather than `all-MiniLM-L6-v2`.
-- **Rejected**: (B-Set1) Dropping `LEXP-style`; (B-Set2) Evaluating only a single weak text embedder for `Dense-RAG`.
-- **Rationale**: Deconfounds embedding-model strength from relational state hygiene (testing `SAG`/`PACMI` predictions on Regime B stale-memory resistance while measuring true multimodal transfer gains on Regime C and textured ID-switch).
+#### ADR-10 (Q10): 5-Backend Orthogonal Matrix + 3 Ablations (`IOM`, `NoNeg`, `Embedder Sensitivity`)
+- **Decision**: Lock the controlled comparison to `5` strictly orthogonal backends:
+  - **`B0: No-Memory`** (stateless vanilla `Fast-RUA`),
+  - **`B1: Dense-RAG (Multimodal)`** (top-$k$ raw-log retrieval using `UnifiedEmbedder`),
+  - **`B2: LEXP-style`** (compiled verbal physical lessons),
+  - **`B3: Pure ActionSQL (No-Embedder)`** (receipt-gated `WAL` SQLite state machine + zero-neural matching, no Gemma/WeMM),
+  - **`B4: Hybrid (ActionSQL + Multimodal)`** (`B3`'s receipt-gated `WAL` SQLite state machine + `UnifiedEmbedder` for L1 multimodal entity alignment and L2 verified-sibling fallback),
+  plus `3` ablations: `A1: NoAntiStale` (`IOM`-equivalent), `A2: NoNegConstraints`, and **`A3: Embedder Sensitivity`** (swapping `bge-small-en-v1.5 (33M)` vs. `EmbeddingGemma 2 (440M, 256d)` vs. `WeMM-Embedding-Omni-0.9B (256d)` across `B1` and `B4`).
+- **Rejected**: (B-Set1) Dropping `LEXP-style`; (B-Set2) Evaluating only a single weak text embedder for `Dense-RAG`; (B-Set3) Attaching `EmbeddingGemma 2` to `B3: ActionSQL` while keeping a redundant second `Hybrid` arm (blurs pure SQL vs. hybrid attribution and wastes evaluation compute).
+- **Rationale**: Every pair isolates one clean variable: **`B4` vs. `B3`** measures the net contribution of multimodal vector alignment/transfer over pure zero-neural SQLite, while **`B4` vs. `B1`** holds the identical multimodal embedder constant to prove that stale-memory resistance comes from relational state hygiene rather than encoder strength.
 - **Revisit Trigger**: M1 reveals `LEXP-style` requires an auxiliary LLM summarizer call that breaks local budget (keep offline rule/template compilation or measure its exact latency cost).
 
 #### ADR-14 (Q14): Staged M0.5 Leak-Free Local Sim → M1 Multi-Episode LIBERO
