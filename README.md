@@ -12,6 +12,7 @@ This repository contains the core architecture & execution plan documents (`MOTI
 | [DECISIONS.md](./DECISIONS.md) | 架构决策记录 (ADR) | 全部 17 项已锁定决策（Q1–Q17）：选定方案、否决备选、理由与回看触发条件 |
 | [PLAN.md](./PLAN.md) | 完整设计与实施计划 | 零侵入 `Robot._call` 包装协议、单文件 `WAL` SQLite Schema、软失效状态机、安全护栏、5 组对照与 M0.5 → M1 → 真机路线图 |
 | [RESIDUAL_VALIDATION.md](./experiments/memory/supplement/RESIDUAL_VALIDATION.md) | 抓取残差跨位姿验证方案 | 最新待验证问题与 4 项拟议实验设计（优先实验二与实验四）、B4 前 300 局朝向覆盖盘点与判定标准（四项拟议实验尚未执行） |
+| [FALLBACK_PLAN.md](./experiments/memory/supplement/FALLBACK_PLAN.md) | 残差验证失败的退路设计 | 按实验一～四失败模式（F1–F5）分流的五条递进退路、各退路 Kill Gate 与实验二/四前置观测埋点 |
 | [REPORT.md](./experiments/memory/supplement/REPORT.md) | 已完成的补充实验报告 | BGE / EmbeddingGemma 2 / WeMM 身份匹配与编码时延、M0.5 配对消融、物体旋转几何复核与新增 27B 闭环对照 |
 | [supplement/README.md](./experiments/memory/supplement/README.md) | 数据索引及复核说明 | 补充实验原始数据索引（`experiments/memory/supplement/results/`）、模型 SHA-256 清单与复核脚本（`verify.py`） |
 | [policy.py](./experiments/memory/gemma_pro/policy.py) / [manifest.json](./experiments/memory/gemma_pro/manifest.json) | 本轮残差实现与任务清单 | EmbeddingGemma 2（0.95 阈值）残差实现及 B4 前 30 个完整任务清单 |

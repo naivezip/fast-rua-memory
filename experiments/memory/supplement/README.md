@@ -2,7 +2,7 @@
 
 [补充实验报告](REPORT.md) · [参考仓库的冻结版本](https://github.com/naivezip/fast-rua-memory/tree/695e21d6a6ac5bdc6a093c15341db21ea562fd6d) · [模型文件与 SHA-256](models.json)
 
-[抓取残差的跨位姿验证方案](RESIDUAL_VALIDATION.md) 汇总相关论文、B4 前 300 局的朝向覆盖、四项待开展实验和判定标准。
+[抓取残差的跨位姿验证方案](RESIDUAL_VALIDATION.md) 汇总相关论文、B4 前 300 局的朝向覆盖、四项待开展实验和判定标准；若验证未达标，按失败模式分流的转向预案见[验证失败时的退路设计](FALLBACK_PLAN.md)。
 
 ## 不需要 GPU 的复算
 
